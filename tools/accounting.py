@@ -574,7 +574,7 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
             for a in (r.get("amounts") or []):
                 vals = a if isinstance(a, (list, tuple)) else [a]
                 if (len(vals) == 3 and isinstance(vals[0], str)
-                        and isinstance(vals[1], int) and isinstance(vals[2], int)
+                        and type(vals[1]) is int and type(vals[2]) is int
                         and vals[2] > 0):
                     carried.add(Fraction(vals[1], vals[2]))
                     continue
