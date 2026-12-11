@@ -241,3 +241,16 @@ reverse check groups rules by shared provision text, so a
 sibling rule carrying the correct number masks the corrupted
 one. A number check that never reads the formula is not a
 check of the computation.
+
+## Site-data patterns
+
+### 22. A paginated API list published as a full count
+
+A single GitHub API page was used as the whole open pull-request
+list. The site published 100 open PRs when the API returned 188
+across two pages. The same truncated list fed contributor queues.
+Instance: [finding #575](https://github.com/richardsondx/lean-canadian-law/issues/575)
+and its [independent reproduction](https://github.com/richardsondx/lean-canadian-law/issues/575#issuecomment-7625708310).
+Check: replay the generator with one item beyond the page size and
+verify the published total, list, and contributor queue include
+that item. Confirm against the paginated API on a live snapshot.
