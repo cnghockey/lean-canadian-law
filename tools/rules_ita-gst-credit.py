@@ -178,8 +178,8 @@ def payment_rules(p):
         if p["form"] == "quarter":
             return rate("1/4", excess(a, b_expr))
         if p["form"] == "minusC":
-            return sub(sub(a, b_expr), var("prior3"))
-        return sub(rate("1/4", sub(a, b_expr)), var("prior3"))
+            return excess(sub(a, b_expr), var("prior3"))
+        return excess(rate("1/4", sub(a, b_expr)), var("prior3"))
 
     pct_f = {"2/100": "2%", "6/100": "6%"}[p["frate"]]
     pct_b = {"5/100": "5%", "15/100": "15%"}[p["brate"]]
@@ -189,14 +189,10 @@ def payment_rules(p):
     if p["form"] == "quarter":
         form_desc = "one quarter of the amount, if any, by which A exceeds B"
         floor_note = "If A does not exceed B, no amount is deemed paid."
-    elif p["form"] == "minusC":
-        form_desc = "A minus B minus C"
-        floor_note = ("The text states no floor at zero for A − B − C; the formula is "
-                      "encoded as printed, and a negative result is not given a meaning here.")
     else:
-        form_desc = "0.25 times (A minus B), minus C"
-        floor_note = ("The text states no floor at zero for 0.25 × (A − B) − C; the formula is "
-                      "encoded as printed, and a negative result is not given a meaning here.")
+        form_desc = ("A minus B minus C" if p["form"] == "minusC"
+                     else "0.25 times (A minus B), minus C")
+        floor_note = "Section 257 deems a negative result of the final formula to be nil."
     c_note = f" {C_TEXT[s]}." if s in C_TEXT else ""
     if s == "3.005":
         fw = FORM_WORDS_3005
