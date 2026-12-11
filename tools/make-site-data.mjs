@@ -20,13 +20,16 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OWNER = "richardsondx", REPO = "lean-canadian-law";
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "lean-canadian-law-site-data" };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-async function get(url) {
-  const response = await fetch(url, { headers });
-  // GitHub returns an empty 204 for contributors of an empty repository.
-  if (response.status === 204 || response.status === 404) return null;
-  if (!response.ok) throw new Error(`${url} -> ${response.status}`);
-  return response.json();
-}
+// GitHub returns an empty 204 for contributors of an empty repository,
+// so get() treats 204 the same as 404: no data, not an error.
+async function get(url) { const r = await fetch(url, { headers }); if (r.status === 204 || r.status === 404) return null; if (!r.ok) throw new Error(`${url} -> ${r.status}`); return r.json(); }
+// Paginated form of get() for list endpoints: follows ?page= until a
+// short page comes back, so a list longer than one page (100 items)
+// is never silently cut to its newest page. The open-issues list
+// passed 100 items on Dec 10, 2026, and every open claim older than
+// that page fell out of the published data (claim #129 among them),
+// so blocks with a live claim showed as unclaimed on the site.
+async function getAll(url) { const out = []; for (let page = 1; ; page++) { const d = await get(`${url}&page=${page}`); if (!Array.isArray(d) || d.length === 0) break; out.push(...d); if (d.length < 100) break; } return out; }
 const readJson = p => JSON.parse(readFileSync(join(root, p), "utf8"));
 
 // --- counts (federal shape) ---
@@ -127,7 +130,7 @@ for (const pr of openPrs) {
 }
 const closedPrs = await get(`https://api.github.com/repos/${OWNER}/${REPO}/pulls?state=closed&per_page=30`);
 const mergedRecent = (closedPrs || []).filter(p => p.merged_at).slice(0, 10).map(p => ({ number: p.number, title: p.title, author: p.user.login, avatar: p.user.avatar_url, url: p.html_url, mergedAt: p.merged_at.slice(0, 10), block: blockFromText(p.title, p.body), kind: kindOf(p.title) }));
-const issues = await get(`https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=100`);
+const issues = await getAll(`https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=100`);
 const claims = (issues || []).filter(i => !i.pull_request && /^Claim:/i.test(i.title)).map(i => {
   const m = i.title.match(/Claim:\s*`?([a-z0-9-]+)`?/i);
   return { number: i.number, block: m ? m[1] : null, author: i.user.login, avatar: i.user.avatar_url, createdAt: i.created_at.slice(0, 10), url: i.html_url };
