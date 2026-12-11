@@ -731,7 +731,7 @@ def citation_details(node, parents):
             if tags is None or ancestor.tag in tags:
                 context = txt(ancestor)
                 if len(context) > len(text) + margin:
-                    return text, context[:600]
+                    return text, context[:600].rstrip()
     return text, ""
 
 
@@ -850,8 +850,8 @@ def main():
             sample = list(csv.DictReader(f))
 
         def row_key(row):
-            return tuple(row[key] for key in ("group", "chapter", "site", "target",
-                                              "kernel_class", "reftype", "text", "context"))
+            fields = ("group", "chapter", "site", "target", "kernel_class", "reftype", "text")
+            return tuple(row[key] for key in fields) + (row["context"].rstrip(),)
 
         overlap = Counter(map(row_key, sample)) & Counter(map(row_key, out_rows))
         current_sample_rows = sum(overlap.values())
