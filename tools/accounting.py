@@ -372,6 +372,29 @@ def sentences(text):
     return out
 
 
+def section_only_definition(element, parent):
+    """Recognize explicit section-only wording on a definition or its chapeau."""
+    if element is None:
+        return False
+    intro = element.find("Text")
+    if intro is not None and re.match(
+            r"(?:in this section|for the purposes? of this section)[,:]", elem_text(intro)):
+        return True
+    if element.tag != "Definition":
+        return False
+    ancestor = parent.get(element)
+    while ancestor is not None:
+        if ancestor.tag in ("Subsection", "Section"):
+            chapeau = ancestor.find("Text")
+            if chapeau is not None and elem_text(chapeau).rstrip(".") == (
+                    "the following definitions apply in this section"):
+                return True
+        if ancestor.tag == "Section":
+            break
+        ancestor = parent.get(ancestor)
+    return False
+
+
 def run_checks(rules, packets, texts, term_rules, varmap, parent):
     flags = []
 
@@ -410,6 +433,16 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
             "quantity": q.group(2).strip(),
             "person": "individual" if q.group(1) == "individual" else "spouse",
         })
+
+    # An exact mention of the defining section may import the term.
+    # Keep that candidate for review even when the mention is ambiguous.
+    section_scopes = {
+        r["id"]: (r["section"], re.compile(r"(?<!\d)(?<!\d\.)" + re.escape(r["section"])
+                                         + r"(?!\d|\.\d)"))
+        for r in rules
+        if r.get("kind") == "definition" and r.get("section")
+        and section_only_definition(packets.get(r["id"]), parent)
+    }
 
     term_pats = {term: term_pattern(term) for term in term_rules}
 
@@ -517,6 +550,16 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
             if r.get("kind") == "definition" and pat.search(actor):
                 continue
             uses = [m for m in pat.finditer(text) if m.start() >= fend]
+            if not uses:
+                continue
+            owners = {
+                owner for owner in owners
+                if owner not in section_scopes
+                or r.get("section") == section_scopes[owner][0]
+                or section_scopes[owner][1].search(text)
+            }
+            if not owners:
+                continue
             # A pointer definition whose meaning is assigned by this
             # rule's own section ("taxable capital gain ... has the
             # meaning assigned by section 38") needs no link back.
@@ -524,7 +567,7 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
             if sec and any(re.search(r"meaning assigned by (?:sub)?section " + sec + r"\b",
                                      texts.get(o) or "") for o in owners):
                 continue
-            if uses and not (set(r.get("defLinks") or []) & owners):
+            if not (set(r.get("defLinks") or []) & owners):
                 flag(rid, "defLinks", "D1",
                      f"defined term '{term}' is used in the provision "
                      f"text but its definition "
