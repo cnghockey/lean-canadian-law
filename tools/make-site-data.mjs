@@ -112,7 +112,7 @@ async function checksState(sha) {
   if (runs.every(r => r.conclusion === "success")) return "green";
   return "failed";
 }
-const openPrs = await get(`https://api.github.com/repos/${OWNER}/${REPO}/pulls?state=open&per_page=100`);
+const openPrs = await getAll(`https://api.github.com/repos/${OWNER}/${REPO}/pulls?state=open&per_page=100`);
 const open = [];
 for (const pr of openPrs) {
   const comments = await get(`https://api.github.com/repos/${OWNER}/${REPO}/issues/${pr.number}/comments?per_page=100`);
