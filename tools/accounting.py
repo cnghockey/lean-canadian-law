@@ -386,13 +386,53 @@ def section_only_definition(element, parent):
     while ancestor is not None:
         if ancestor.tag in ("Subsection", "Section"):
             chapeau = ancestor.find("Text")
-            if chapeau is not None and elem_text(chapeau).rstrip(".") == (
-                    "the following definitions apply in this section"):
+            if chapeau is not None and elem_text(chapeau).rstrip(".,:") in (
+                    "in this section",
+                    "the following definitions apply in this section",
+                    "the definitions in this subsection apply in this section"):
                 return True
         if ancestor.tag == "Section":
             break
         ancestor = parent.get(ancestor)
     return False
+
+
+SUBSECTION_IMPORT = r"(\d+(?:\.\d+)*\([\d.]+\))(?: \(other than the definition ([-\w ]+)\))?"
+DEFINITION_IMPORT_LIST = re.compile(rf"{SUBSECTION_IMPORT}(?:(?:, |,? and ){SUBSECTION_IMPORT})*")
+DEFINITION_IMPORT_CHAPEAU = re.compile(
+    r"the (?:following definitions and the )?definitions in subsections? (.+?) "
+    r"apply (?:in|to) this (section|part)(?:\.?$| and part )"
+)
+
+
+def definition_imports(parent):
+    """Index explicit subsection imports stated to apply in a section or Part."""
+    section_imports = {}
+    part_imports = {}
+    bodies = {element for element in parent.values() if element.tag == "Body"}
+    for body in bodies:
+        part = None
+        for element in body:
+            if element.tag == "Heading" and element.get("level") == "1":
+                label = label_of(element) or ""
+                part = set() if re.fullmatch(r"part (?:[ivxlcdm]+|\d+)(?:\.\d+)?", label) else None
+            if element.tag != "Section":
+                continue
+            section = label_of(element)
+            section_imports[section] = set()
+            part_imports[section] = part
+            for scope in (element, *element.findall("Subsection")):
+                chapeau = scope.find("Text")
+                if chapeau is None:
+                    continue
+                match = DEFINITION_IMPORT_CHAPEAU.match(elem_text(chapeau))
+                if not match or not DEFINITION_IMPORT_LIST.fullmatch(match[1]):
+                    continue
+                imports = section_imports[section] if match[2] == "section" else part
+                if imports is not None:
+                    imports.update(re.findall(SUBSECTION_IMPORT, match[1]))
+    return {section: imports | (part_imports[section] or set())
+            for section, imports in section_imports.items()}
 
 
 def run_checks(rules, packets, texts, term_rules, varmap, parent):
@@ -437,12 +477,13 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
     # An exact mention of the defining section may import the term.
     # Keep that candidate for review even when the mention is ambiguous.
     section_scopes = {
-        r["id"]: (r["section"], re.compile(r"(?<!\d)(?<!\d\.)" + re.escape(r["section"])
-                                         + r"(?!\d|\.\d)"))
+        r["id"]: (r["section"], r.get("provision"),
+                  re.compile(r"(?<!\d)(?<!\d\.)" + re.escape(r["section"]) + r"(?!\d|\.\d)"))
         for r in rules
         if r.get("kind") == "definition" and r.get("section")
         and section_only_definition(packets.get(r["id"]), parent)
     }
+    imports_by_section = definition_imports(parent) if section_scopes else {}
 
     term_pats = {term: term_pattern(term) for term in term_rules}
 
@@ -537,6 +578,7 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
         owns_term = any(rid in o for o in term_rules.values())
         fend = frame_end(text) if r.get("kind") == "definition" and owns_term else 0
         actor = norm(r.get("actor"))
+        imports = imports_by_section.get(r.get("section"), ())
         for term, owners in term_rules.items():
             if rid in owners:
                 continue
@@ -552,12 +594,18 @@ def run_checks(rules, packets, texts, term_rules, varmap, parent):
             uses = [m for m in pat.finditer(text) if m.start() >= fend]
             if not uses:
                 continue
-            owners = {
-                owner for owner in owners
-                if owner not in section_scopes
-                or r.get("section") == section_scopes[owner][0]
-                or section_scopes[owner][1].search(text)
-            }
+            applicable_owners = set()
+            for owner in owners:
+                scope = section_scopes.get(owner)
+                if scope is None:
+                    applicable_owners.add(owner)
+                    continue
+                section, provision, citation = scope
+                if (r.get("section") == section or citation.search(text)
+                        or any(source == provision and excluded != term
+                               for source, excluded in imports)):
+                    applicable_owners.add(owner)
+            owners = applicable_owners
             if not owners:
                 continue
             # A pointer definition whose meaning is assigned by this

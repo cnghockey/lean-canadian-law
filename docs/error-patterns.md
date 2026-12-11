@@ -241,3 +241,16 @@ reverse check groups rules by shared provision text, so a
 sibling rule carrying the correct number masks the corrupted
 one. A number check that never reads the formula is not a
 check of the computation.
+
+### 22. A definition linked outside its statutory scope
+
+The accounting tool can suggest a D1 definition link because a word
+matches a definition expressly limited to a different section. For
+example, the section 112(1) reference to corporate income does not
+import the definitions limited to section 129 by subsection 129(4).
+[Finding #139](https://github.com/richardsondx/lean-canadian-law/issues/139)
+was independently reproduced with 42 such warnings in a sample of
+500 rules. Check the scope wording in the official XML, including the
+introductory text of the enclosing subsection or section. Preserve
+an explicit import, such as the selected definitions that subsection
+207.01(1) applies throughout Part XI.01 of the Income Tax Act.
