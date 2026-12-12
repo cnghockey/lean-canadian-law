@@ -2343,6 +2343,19 @@
             "Provisions outside the closure: unencoded BIA sections (e.g. ss. 4, 11.1(2), 43, 49, 50.4, 57, 61, 66.11-66.4, 67, 168.1)",
             "Versions after the pinned Justice Canada XML date (lims:pit-date 2026-06-20, lims:current-date 2026-06-21)"
           ]
+        },
+        {
+          "layer": "second-reading",
+          "who": "Independent bilingual second reader, @muzammilrahimi (Anthropic Claude Fable 5.2)",
+          "date": "2026-12-11",
+          "sourceVersion": "Justice Canada laws-lois-xml snapshot 855cdfc65207a6906c414e09a77d7f93267c5356 (Bankruptcy and Insolvency Act, B-3, EN and FR; lims:pit-date 2026-06-20)",
+          "scope": "28 of 28 rules, 224 of 224 fields (kind, actor, statement, conditions, amounts, formula, overrides, defLinks), each non-ok verdict mechanically anchored to a verbatim substring of the official EN or FR XML packet",
+          "found": "19 of 28 rules passed all eight fields (214 ok, 2 wrong, 0 missing, 8 contestable). By field, kind (1 contestable), actor (1 contestable), statement (1 wrong, 1 contestable), conditions (1 wrong, 4 contestable), overrides (1 contestable). Bilingual review recorded 7 agreements, 16 shared meanings and 5 escalations.",
+          "artifact": "verifications/bia-surplus-income/claude-fable-5-2-2026-12-11.json",
+          "notChecked": [
+            "External Bankruptcy and Insolvency Act sections outside ss. 2 and 68, and BIA General Rules / Superintendent Directives.",
+            "Lean 4 property proofs and boundary theorems (verified separately by the Lean kernel)."
+          ]
         }
       ],
       "dependsOn": [],
