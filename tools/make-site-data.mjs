@@ -263,6 +263,14 @@ const lifterByBlock = new Map();
 // The summary counts a block as taken the way the site shows it: a
 // block with an open claim issue or an open pull request against it
 // is taken, even while the registry still calls it unclaimed.
+// A block whose work is submitted reads In review: an open pull
+// request that is not a draft names the block. The claim stays on the
+// block, so the block stays reserved against duplicate work; only the
+// state moves. Derived here from the pull request list, so no registry
+// bookkeeping has to run for the state to show.
+const readyBlocks = new Set();
+for (const p of open) if (p.block && !p.draft) readyBlocks.add(p.block);
+for (const b of blocks) if (b.status !== "done" && b.status !== "in-review" && readyBlocks.has(b.id)) b.status = "in-review";
 const takenBlocks = new Set();
 for (const cl of claims) if (cl.block && blocks.some(b => b.id === cl.block)) takenBlocks.add(cl.block);
 for (const p of open) if (p.block) takenBlocks.add(p.block);
