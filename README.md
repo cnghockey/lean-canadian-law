@@ -677,7 +677,7 @@ Full lists, all generated, none hand-written:
 ## Roadmap
 
 <!-- blocks-status:start -->
-Rules blocks: 15 of 50 done, 0 claimed, 35 unclaimed. Block by block: [ROADMAP.md](ROADMAP.md). The upgrade stages: [docs/design-plan.md](docs/design-plan.md). The dated record: [CHANGELOG.md](CHANGELOG.md).
+Rules blocks: 36 of 53 done, 0 claimed, 17 unclaimed. Block by block: [ROADMAP.md](ROADMAP.md). The upgrade stages: [docs/design-plan.md](docs/design-plan.md). The dated record: [CHANGELOG.md](CHANGELOG.md).
 <!-- blocks-status:end -->
 
 The block plan in ROADMAP.md is the working list. The Design Plan in docs/design-plan.md sets the rules for the upgrade stages, and CHANGELOG.md is the dated record of what landed and when.
@@ -685,8 +685,9 @@ The block plan in ROADMAP.md is the working list. The Design Plan in docs/design
 ## Provinces and territories
 
 The same work, one public repo per jurisdiction, in this order.
-This repo is the federal layer. A row links once its repo exists;
-the table is updated as each jurisdiction lands.
+This repo is the federal layer. Repo links appear once public repos
+exist. The project requires permission before publishing repositories
+for Quebec, Newfoundland and Labrador, and Prince Edward Island.
 
 <!-- provinces:start -->
 | Jurisdiction | Repo | Status |
@@ -695,15 +696,15 @@ the table is updated as each jurisdiction lands.
 | Alberta | [lean-alberta-law](https://github.com/richardsondx/lean-alberta-law) | Done |
 | British Columbia | [lean-british-columbia-law](https://github.com/richardsondx/lean-british-columbia-law) | Done |
 | Quebec | lean-quebec-law | Permission needed |
-| Manitoba | [lean-manitoba-law](https://github.com/richardsondx/lean-manitoba-law) | Done |
-| Saskatchewan | [lean-saskatchewan-law](https://github.com/richardsondx/lean-saskatchewan-law) | In progress |
+| Manitoba | [lean-manitoba-law](https://github.com/richardsondx/lean-manitoba-law) | Done (with notes) |
+| Saskatchewan | [lean-saskatchewan-law](https://github.com/richardsondx/lean-saskatchewan-law) | Done (with notes) |
 | Nova Scotia | lean-nova-scotia-law | Not started |
-| New Brunswick | lean-new-brunswick-law | Not started |
+| New Brunswick | [lean-new-brunswick-law](https://github.com/richardsondx/lean-new-brunswick-law) | Not started |
 | Newfoundland and Labrador | lean-newfoundland-law | Permission needed |
 | Prince Edward Island | lean-pei-law | Permission needed |
-| Yukon | lean-yukon-law | Not started |
-| Northwest Territories | lean-northwest-territories-law | Not started |
-| Nunavut | lean-nunavut-law | Not started |
+| Yukon | [lean-yukon-law](https://github.com/richardsondx/lean-yukon-law) | In progress |
+| Northwest Territories | [lean-northwest-territories-law](https://github.com/richardsondx/lean-northwest-territories-law) | In progress |
+| Nunavut | [lean-nunavut-law](https://github.com/richardsondx/lean-nunavut-law) | In progress |
 <!-- provinces:end -->
 
 ## Contributing
