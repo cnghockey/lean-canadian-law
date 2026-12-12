@@ -551,6 +551,21 @@
           "scope": "115 of 115 rules of the block, judged field by field against the full provision text and docs/rule-shape.md",
           "sourceVersion": "Income Tax Act (I-3.3) EN XML from the src-data/laws-lois-xml snapshot 855cdfc (2026-11-16) held in the repo tree",
           "who": "independent second-reading agent (separate run; saw only the draft data, the full provision text and docs/rule-shape.md), Muse / Muse Wonder; re-judgment by a further separate run on the same inputs plus the first verdicts"
+        },
+        {
+          "layer": "second-reading",
+          "who": "lawyer agent (independent blind bilingual judge, Google Gemini — Gemini 4 Hydrogen High runner + isolated Gemini Pro statutory advisor; filed as second-reading because docs/rules-blocks.json on main does not record the drafter's model family)",
+          "date": "2026-12-12",
+          "sourceVersion": "Income Tax Act (I-3.3), Justice Canada XML snapshot 855cdfc (2026-11-16), lims:pit-date 2026-06-18, lims:lastAmendedDate 2026-06-18, lims:current-date 2026-10-29, English and French",
+          "scope": "115 of 115 rules, 920 of 920 fields (kind, actor, statement, conditions, amounts, formula, overrides, defLinks), English and French bilingual pass",
+          "found": "886 ok, 14 wrong, 11 missing, 9 contestable across 27 rules (88 of 115 all-ok; 0 anchor failures): kind wrong x8 (unmarked applicationGates ITA-38.2, 39-2.3, 39-5, 40-2E3, 40-3.19, 40-3.2, 44-3, 44-7; Pattern 13) and contestable x5 (marked gates/saving ITA-40-3.3, 40-3.61, 40-10, 40-13, 40-15); statement wrong x5 (ITA-39-2.2(b)(ii) dropped resident-in-Canada, ITA-40-12 ungrounded s. 110.6 gloss, ITA-44.1-ESBCS and ITA-44.1-10 mis-cited s. 248(1) for 44.1(1) ESBC resolved by FR + unflagged EN common share vs FR action, ITA-44.1-9 unflagged FR omissions) and contestable x1 (ITA-39.1-1ECGB); conditions missing x1 (ITA-44.1-ESBCS para. (a)); amounts missing x1 (ITA-39.1-1ECGB 11/10, 3/2, 4/3, 2) and contestable x1 (ITA-44-1E 1/5, 4); formula wrong x1 (ITA-39.1-1ECGB missing s. 257 nil floor; Pattern 22) and contestable x1 (ITA-38.1-A excessThreshold); overrides missing x3 (ITA-38.2, 39-2.1, 40-3.5(c)(ii)-(iii)) and contestable x1 (ITA-43-2(b) forGreaterCertainty); defLinks missing x6 (ITA-39-2.02 -> 39-2.01 and ITA-44.1-12 -> 44.1-QD still unfixed, ITA-39-2.2 & 39-2.3 -> 39-2.1, ITA-44-1E & 44-1F -> 44-5). Bilingual pass: 104 agree, 9 diverge-shared-meaning, 2 diverge-escalate (ITA-44.1-ESBCS, ITA-44.1-9); 3 gap calls; 10 escalations; 35 disagreements with prior English-only runs.",
+          "artifact": "verifications/ita-capital-gains-dispositions/google-gemini-4-hydrogen-2026-12-12.json and verifications/ita-capital-gains-dispositions/google-gemini-4-hydrogen-2026-12-12.md",
+          "notChecked": [
+            "case law",
+            "guidance divergence",
+            "provisions outside the closure",
+            "versions after the pinned date"
+          ]
         }
       ]
     },
