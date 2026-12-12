@@ -15,7 +15,10 @@
   "amounts": [],
   "defLinks": [
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "hasFact": "causesDeathOfHumanBeing"
+  }
  },
  {
   "id": "CC-222-2",
@@ -31,7 +34,8 @@
   "amounts": [],
   "defLinks": [
    "CC-222-1"
-  ]
+  ],
+  "homicideCond": null
  },
  {
   "id": "CC-222-3",
@@ -52,7 +56,19 @@
    "CC-222-2",
    "CC-222-4",
    "CC-222-5"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesDeathOfHumanBeing"
+    },
+    {
+     "not": {
+      "hasFact": "homicideIsCulpable"
+     }
+    }
+   ]
+  }
  },
  {
   "id": "CC-222-4",
@@ -69,7 +85,8 @@
   "defLinks": [
    "CC-222-1",
    "CC-222-5"
-  ]
+  ],
+  "homicideCond": null
  },
  {
   "id": "CC-222-5",
@@ -88,7 +105,45 @@
   "defLinks": [
    "CC-222-1",
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesDeathOfHumanBeing"
+    },
+    {
+     "or": [
+      {
+       "hasFact": "byUnlawfulAct"
+      },
+      {
+       "or": [
+        {
+         "hasFact": "byCriminalNegligence"
+        },
+        {
+         "or": [
+          {
+           "hasFact": "byThreatsFearOrDeceptionCausingSelfAct"
+          },
+          {
+           "and": [
+            {
+             "hasFact": "byWilfullyFrightening"
+            },
+            {
+             "hasFact": "victimIsChildOrSickPerson"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "CC-222-6",
@@ -122,7 +177,17 @@
   "defLinks": [
    "CC-222-1",
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesDeathOfHumanBeing"
+    },
+    {
+     "hasFact": "solelyByProcuringExecutionViaFalseEvidence"
+    }
+   ]
+  }
  },
  {
   "id": "CC-223-1",
@@ -138,7 +203,10 @@
   "quote": "A child becomes a human being within the meaning of this Act when it has completely proceeded, in a living state, from the body of its mother, whether or not (a) it has breathed; (b) it has an independent circulation; or (c) the navel string is severed.",
   "formula": null,
   "amounts": [],
-  "defLinks": []
+  "defLinks": [],
+  "homicideCond": {
+   "hasFact": "childCompletelyProceededLivingFromMother"
+  }
  },
  {
   "id": "CC-223-2",
@@ -158,7 +226,17 @@
   "defLinks": [
    "CC-222-1",
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesPreOrDuringBirthInjuryToChild"
+    },
+    {
+     "hasFact": "childDiesAfterBecomingHumanBeingFromInjury"
+    }
+   ]
+  }
  },
  {
   "id": "CC-224",
@@ -184,7 +262,10 @@
   "amounts": [],
   "defLinks": [
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "hasFact": "actOrOmissionResultsInDeathOfHumanBeing"
+  }
  },
  {
   "id": "CC-225",
@@ -211,7 +292,17 @@
   "amounts": [],
   "defLinks": [
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesDangerousBodilyInjury"
+    },
+    {
+     "hasFact": "deathResultsFromBodilyInjury"
+    }
+   ]
+  }
  },
  {
   "id": "CC-226",
@@ -237,7 +328,17 @@
   "amounts": [],
   "defLinks": [
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesBodilyInjury"
+    },
+    {
+     "hasFact": "deathResultsFromBodilyInjury"
+    }
+   ]
+  }
  },
  {
   "id": "CC-227-1",
@@ -259,7 +360,24 @@
    "CC-227-5-MAID",
    "CC-227-5-MP",
    "CC-227-5-NP"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "or": [
+      {
+       "hasFact": "isMedicalPractitioner"
+      },
+      {
+       "hasFact": "isNursePractitioner"
+      }
+     ]
+    },
+    {
+     "hasFact": "providesMaidInAccordanceWithS241_2"
+    }
+   ]
+  }
  },
  {
   "id": "CC-227-2",
@@ -281,7 +399,10 @@
    "CC-227-5-MAID",
    "CC-227-5-MP",
    "CC-227-5-NP"
-  ]
+  ],
+  "homicideCond": {
+   "hasFact": "aidsPractitionerProvidingMaidUnderS241_2"
+  }
  },
  {
   "id": "CC-227-3",
@@ -312,7 +433,24 @@
   "quote": "For greater certainty, the exemption set out in subsection (1) or (2) applies even if the person invoking it has a reasonable but mistaken belief about any fact that is an element of the exemption.",
   "formula": null,
   "amounts": [],
-  "defLinks": []
+  "defLinks": [],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "invokesS227_1Or2Exemption"
+    },
+    {
+     "or": [
+      {
+       "hasFact": "allExemptionFactsTrue"
+      },
+      {
+       "hasFact": "hasReasonableMistakenBeliefOfExemptionFact"
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "CC-227-4",
@@ -338,7 +476,10 @@
   "amounts": [],
   "defLinks": [
    "CC-227-5-MAID"
-  ]
+  ],
+  "homicideCond": {
+   "hasFact": "consentsToMaidProvidedUnderS241_2"
+  }
  },
  {
   "id": "CC-227-5-MAID",
@@ -352,7 +493,8 @@
   "quote": "In this section, medical assistance in dying , medical practitioner and nurse practitioner have the same meanings as in section 241.1.",
   "formula": null,
   "amounts": [],
-  "defLinks": []
+  "defLinks": [],
+  "homicideCond": null
  },
  {
   "id": "CC-227-5-MP",
@@ -366,7 +508,8 @@
   "quote": "In this section, medical assistance in dying , medical practitioner and nurse practitioner have the same meanings as in section 241.1.",
   "formula": null,
   "amounts": [],
-  "defLinks": []
+  "defLinks": [],
+  "homicideCond": null
  },
  {
   "id": "CC-227-5-NP",
@@ -380,7 +523,8 @@
   "quote": "In this section, medical assistance in dying , medical practitioner and nurse practitioner have the same meanings as in section 241.1.",
   "formula": null,
   "amounts": [],
-  "defLinks": []
+  "defLinks": [],
+  "homicideCond": null
  },
  {
   "id": "CC-228",
@@ -416,6 +560,39 @@
    "CC-222-4",
    "CC-222-5",
    "CC-223-1"
-  ]
+  ],
+  "homicideCond": {
+   "and": [
+    {
+     "hasFact": "causesDeathOfHumanBeing"
+    },
+    {
+     "and": [
+      {
+       "or": [
+        {
+         "hasFact": "byInfluenceOnMindAlone"
+        },
+        {
+         "hasFact": "byDisorderOrDiseaseFromMindAlone"
+        }
+       ]
+      },
+      {
+       "not": {
+        "and": [
+         {
+          "hasFact": "byWilfullyFrightening"
+         },
+         {
+          "hasFact": "victimIsChildOrSickPerson"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
  }
 ]

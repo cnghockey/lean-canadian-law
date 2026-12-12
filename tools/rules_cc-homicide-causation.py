@@ -70,8 +70,53 @@ def E(kind, target, words, note=""):
     }
 
 
+HOMICIDE_FACTS = {
+    "causesDeathOfHumanBeing",
+    "homicideIsCulpable",
+    "byUnlawfulAct",
+    "byCriminalNegligence",
+    "byThreatsFearOrDeceptionCausingSelfAct",
+    "byWilfullyFrightening",
+    "victimIsChildOrSickPerson",
+    "solelyByProcuringExecutionViaFalseEvidence",
+    "childCompletelyProceededLivingFromMother",
+    "causesPreOrDuringBirthInjuryToChild",
+    "childDiesAfterBecomingHumanBeingFromInjury",
+    "actOrOmissionResultsInDeathOfHumanBeing",
+    "causesDangerousBodilyInjury",
+    "causesBodilyInjury",
+    "deathResultsFromBodilyInjury",
+    "isMedicalPractitioner",
+    "isNursePractitioner",
+    "providesMaidInAccordanceWithS241_2",
+    "aidsPractitionerProvidingMaidUnderS241_2",
+    "invokesS227_1Or2Exemption",
+    "allExemptionFactsTrue",
+    "hasReasonableMistakenBeliefOfExemptionFact",
+    "consentsToMaidProvidedUnderS241_2",
+    "byInfluenceOnMindAlone",
+    "byDisorderOrDiseaseFromMindAlone",
+}
+
+
+def h_fact(f):
+    return {"hasFact": f}
+
+
+def h_and(a, b):
+    return {"and": [a, b]}
+
+
+def h_or(a, b):
+    return {"or": [a, b]}
+
+
+def h_not(a):
+    return {"not": a}
+
+
 def R(id, provision, section, kind, actor, statement, conditions, quote,
-      overrides=(), amounts=(), defLinks=()):
+      overrides=(), amounts=(), defLinks=(), homicideCond=None):
     return {
         "id": id,
         "provision": provision,
@@ -85,6 +130,7 @@ def R(id, provision, section, kind, actor, statement, conditions, quote,
         "formula": None,
         "amounts": [list(a) for a in amounts],
         "defLinks": list(defLinks),
+        "homicideCond": homicideCond,
     }
 
 
@@ -104,6 +150,7 @@ DATA = [
         "A person commits homicide when, directly or indirectly, by any "
         "means, he causes the death of a human being.",
         defLinks=["CC-223-1"],
+        homicideCond=h_fact("causesDeathOfHumanBeing"),
     ),
     R(
         "CC-222-2",
@@ -128,6 +175,10 @@ DATA = [
         ["the homicide is not culpable"],
         "Homicide that is not culpable is not an offence.",
         defLinks=["CC-222-1", "CC-222-2", "CC-222-4", "CC-222-5"],
+        homicideCond=h_and(
+            h_fact("causesDeathOfHumanBeing"),
+            h_not(h_fact("homicideIsCulpable")),
+        ),
     ),
     R(
         "CC-222-4",
@@ -170,6 +221,22 @@ DATA = [
         "(d) by wilfully frightening that human being, in the case of a child "
         "or sick person.",
         defLinks=["CC-222-1", "CC-223-1"],
+        homicideCond=h_and(
+            h_fact("causesDeathOfHumanBeing"),
+            h_or(
+                h_fact("byUnlawfulAct"),
+                h_or(
+                    h_fact("byCriminalNegligence"),
+                    h_or(
+                        h_fact("byThreatsFearOrDeceptionCausingSelfAct"),
+                        h_and(
+                            h_fact("byWilfullyFrightening"),
+                            h_fact("victimIsChildOrSickPerson"),
+                        ),
+                    ),
+                ),
+            ),
+        ),
     ),
     R(
         "CC-222-6",
@@ -216,6 +283,10 @@ DATA = [
             ),
         ],
         defLinks=["CC-222-1", "CC-223-1"],
+        homicideCond=h_and(
+            h_fact("causesDeathOfHumanBeing"),
+            h_fact("solelyByProcuringExecutionViaFalseEvidence"),
+        ),
     ),
     # ---------------- s. 223: Human being and pre-birth injury ----------------
     R(
@@ -238,6 +309,7 @@ DATA = [
         "it has completely proceeded, in a living state, from the body of its "
         "mother, whether or not (a) it has breathed; (b) it has an "
         "independent circulation; or (c) the navel string is severed.",
+        homicideCond=h_fact("childCompletelyProceededLivingFromMother"),
     ),
     R(
         "CC-223-2",
@@ -257,6 +329,10 @@ DATA = [
         "or during its birth as a result of which the child dies after "
         "becoming a human being.",
         defLinks=["CC-222-1", "CC-223-1"],
+        homicideCond=h_and(
+            h_fact("causesPreOrDuringBirthInjuryToChild"),
+            h_fact("childDiesAfterBecomingHumanBeingFromInjury"),
+        ),
     ),
     # ---------------- ss. 224-226: Causation rules ----------------
     R(
@@ -289,6 +365,7 @@ DATA = [
             )
         ],
         defLinks=["CC-223-1"],
+        homicideCond=h_fact("actOrOmissionResultsInDeathOfHumanBeing"),
     ),
     R(
         "CC-225",
@@ -326,6 +403,10 @@ DATA = [
             )
         ],
         defLinks=["CC-223-1"],
+        homicideCond=h_and(
+            h_fact("causesDangerousBodilyInjury"),
+            h_fact("deathResultsFromBodilyInjury"),
+        ),
     ),
     R(
         "CC-226",
@@ -359,6 +440,10 @@ DATA = [
             )
         ],
         defLinks=["CC-223-1"],
+        homicideCond=h_and(
+            h_fact("causesBodilyInjury"),
+            h_fact("deathResultsFromBodilyInjury"),
+        ),
     ),
     # ---------------- s. 227: MAID exemptions and s. 14 gate ----------------
     R(
@@ -386,6 +471,13 @@ DATA = [
             "CC-227-5-MP",
             "CC-227-5-NP",
         ],
+        homicideCond=h_and(
+            h_or(
+                h_fact("isMedicalPractitioner"),
+                h_fact("isNursePractitioner"),
+            ),
+            h_fact("providesMaidInAccordanceWithS241_2"),
+        ),
     ),
     R(
         "CC-227-2",
@@ -415,6 +507,7 @@ DATA = [
             "CC-227-5-MP",
             "CC-227-5-NP",
         ],
+        homicideCond=h_fact("aidsPractitionerProvidingMaidUnderS241_2"),
     ),
     R(
         "CC-227-3",
@@ -451,6 +544,13 @@ DATA = [
                 "(1) or (2) applies",
             ),
         ],
+        homicideCond=h_and(
+            h_fact("invokesS227_1Or2Exemption"),
+            h_or(
+                h_fact("allExemptionFactsTrue"),
+                h_fact("hasReasonableMistakenBeliefOfExemptionFact"),
+            ),
+        ),
     ),
     R(
         "CC-227-4",
@@ -481,6 +581,7 @@ DATA = [
             )
         ],
         defLinks=["CC-227-5-MAID"],
+        homicideCond=h_fact("consentsToMaidProvidedUnderS241_2"),
     ),
     R(
         "CC-227-5-MAID",
@@ -568,6 +669,21 @@ DATA = [
             ),
         ],
         defLinks=["CC-222-4", "CC-222-5", "CC-223-1"],
+        homicideCond=h_and(
+            h_fact("causesDeathOfHumanBeing"),
+            h_and(
+                h_or(
+                    h_fact("byInfluenceOnMindAlone"),
+                    h_fact("byDisorderOrDiseaseFromMindAlone"),
+                ),
+                h_not(
+                    h_and(
+                        h_fact("byWilfullyFrightening"),
+                        h_fact("victimIsChildOrSickPerson"),
+                    )
+                ),
+            ),
+        ),
     ),
 ]
 
@@ -637,6 +753,187 @@ GOLDEN = [
     ),
 ]
 
+# Stage 4a typed HomicideCond evaluation theorems (zero string atoms).
+# All 14 conditional rules of the 19-rule block are lifted into HomicideCond
+# over HomicideCase; the remaining 5 rules (CC-222-2, CC-222-4, CC-227-5-MAID,
+# CC-227-5-MP, CC-227-5-NP) carry empty conditions ([]).
+COND_CASES = [
+    # s. 222(1) homicide
+    (
+        "cond_hc_222_1_causes_death",
+        "evalRuleHomicideCond rule_CC_222_1 { facts := [.causesDeathOfHumanBeing] } = true",
+    ),
+    (
+        "cond_hc_222_1_no_death",
+        "evalRuleHomicideCond rule_CC_222_1 {} = false",
+    ),
+    # s. 222(3) non-culpable homicide is not an offence
+    (
+        "cond_hc_222_3_non_culpable_homicide",
+        "evalRuleHomicideCond rule_CC_222_3 { facts := [.causesDeathOfHumanBeing] } = true",
+    ),
+    (
+        "cond_hc_222_3_culpable_excluded",
+        "evalRuleHomicideCond rule_CC_222_3 { facts := [.causesDeathOfHumanBeing, .homicideIsCulpable] } = false",
+    ),
+    (
+        "cond_hc_222_3_no_homicide",
+        "evalRuleHomicideCond rule_CC_222_3 {} = false",
+    ),
+    # s. 222(5) culpable homicide — all four branches (a), (b), (c), (d) + negative boundaries
+    (
+        "cond_hc_222_5_unlawful_act",
+        "evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byUnlawfulAct] } = true",
+    ),
+    (
+        "cond_hc_222_5_criminal_negligence",
+        "evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byCriminalNegligence] } = true",
+    ),
+    (
+        "cond_hc_222_5_threats_or_deception",
+        "evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byThreatsFearOrDeceptionCausingSelfAct] } = true",
+    ),
+    (
+        "cond_hc_222_5_frightening_child_or_sick",
+        "evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byWilfullyFrightening, .victimIsChildOrSickPerson] } = true",
+    ),
+    (
+        "cond_hc_222_5_frightening_healthy_adult_false",
+        "evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byWilfullyFrightening] } = false",
+    ),
+    (
+        "cond_hc_222_5_unlawful_act_without_death_false",
+        "evalRuleHomicideCond rule_CC_222_5 { facts := [.byUnlawfulAct] } = false",
+    ),
+    # s. 222(6) death by sentence of law via false evidence
+    (
+        "cond_hc_222_6_false_evidence_execution",
+        "evalRuleHomicideCond rule_CC_222_6 { facts := [.causesDeathOfHumanBeing, .solelyByProcuringExecutionViaFalseEvidence] } = true",
+    ),
+    (
+        "cond_hc_222_6_other_cause_false",
+        "evalRuleHomicideCond rule_CC_222_6 { facts := [.causesDeathOfHumanBeing] } = false",
+    ),
+    # s. 223(1) when child becomes a human being
+    (
+        "cond_hc_223_1_completely_proceeded_living",
+        "evalRuleHomicideCond rule_CC_223_1 { facts := [.childCompletelyProceededLivingFromMother] } = true",
+    ),
+    (
+        "cond_hc_223_1_not_proceeded",
+        "evalRuleHomicideCond rule_CC_223_1 {} = false",
+    ),
+    # s. 223(2) pre/during-birth injury causing death after becoming human being
+    (
+        "cond_hc_223_2_birth_injury_and_post_birth_death",
+        "evalRuleHomicideCond rule_CC_223_2 { facts := [.causesPreOrDuringBirthInjuryToChild, .childDiesAfterBecomingHumanBeingFromInjury] } = true",
+    ),
+    (
+        "cond_hc_223_2_injury_without_post_birth_death_false",
+        "evalRuleHomicideCond rule_CC_223_2 { facts := [.causesPreOrDuringBirthInjuryToChild] } = false",
+    ),
+    # s. 224 death that might have been prevented
+    (
+        "cond_hc_224_act_or_omission_results_in_death",
+        "evalRuleHomicideCond rule_CC_224 { facts := [.actOrOmissionResultsInDeathOfHumanBeing] } = true",
+    ),
+    (
+        "cond_hc_224_no_resulting_death",
+        "evalRuleHomicideCond rule_CC_224 {} = false",
+    ),
+    # s. 225 death from treatment of dangerous bodily injury
+    (
+        "cond_hc_225_dangerous_injury_and_death",
+        "evalRuleHomicideCond rule_CC_225 { facts := [.causesDangerousBodilyInjury, .deathResultsFromBodilyInjury] } = true",
+    ),
+    (
+        "cond_hc_225_non_dangerous_injury_false",
+        "evalRuleHomicideCond rule_CC_225 { facts := [.causesBodilyInjury, .deathResultsFromBodilyInjury] } = false",
+    ),
+    # s. 226 acceleration of death from bodily injury
+    (
+        "cond_hc_226_bodily_injury_and_death",
+        "evalRuleHomicideCond rule_CC_226 { facts := [.causesBodilyInjury, .deathResultsFromBodilyInjury] } = true",
+    ),
+    (
+        "cond_hc_226_injury_without_death_false",
+        "evalRuleHomicideCond rule_CC_226 { facts := [.causesBodilyInjury] } = false",
+    ),
+    # s. 227(1) MAID exemption for medical practitioner or nurse practitioner
+    (
+        "cond_hc_227_1_medical_practitioner",
+        "evalRuleHomicideCond rule_CC_227_1 { facts := [.isMedicalPractitioner, .providesMaidInAccordanceWithS241_2] } = true",
+    ),
+    (
+        "cond_hc_227_1_nurse_practitioner",
+        "evalRuleHomicideCond rule_CC_227_1 { facts := [.isNursePractitioner, .providesMaidInAccordanceWithS241_2] } = true",
+    ),
+    (
+        "cond_hc_227_1_non_practitioner_false",
+        "evalRuleHomicideCond rule_CC_227_1 { facts := [.providesMaidInAccordanceWithS241_2] } = false",
+    ),
+    (
+        "cond_hc_227_1_non_compliant_maid_false",
+        "evalRuleHomicideCond rule_CC_227_1 { facts := [.isMedicalPractitioner] } = false",
+    ),
+    # s. 227(2) MAID aiding exemption
+    (
+        "cond_hc_227_2_aiding_compliant_maid",
+        "evalRuleHomicideCond rule_CC_227_2 { facts := [.aidsPractitionerProvidingMaidUnderS241_2] } = true",
+    ),
+    (
+        "cond_hc_227_2_not_aiding_false",
+        "evalRuleHomicideCond rule_CC_227_2 {} = false",
+    ),
+    # s. 227(3) reasonable but mistaken belief
+    (
+        "cond_hc_227_3_all_facts_true",
+        "evalRuleHomicideCond rule_CC_227_3 { facts := [.invokesS227_1Or2Exemption, .allExemptionFactsTrue] } = true",
+    ),
+    (
+        "cond_hc_227_3_reasonable_mistaken_belief",
+        "evalRuleHomicideCond rule_CC_227_3 { facts := [.invokesS227_1Or2Exemption, .hasReasonableMistakenBeliefOfExemptionFact] } = true",
+    ),
+    (
+        "cond_hc_227_3_unreasonable_mistake_false",
+        "evalRuleHomicideCond rule_CC_227_3 { facts := [.invokesS227_1Or2Exemption] } = false",
+    ),
+    (
+        "cond_hc_227_3_not_invoked_false",
+        "evalRuleHomicideCond rule_CC_227_3 { facts := [.hasReasonableMistakenBeliefOfExemptionFact] } = false",
+    ),
+    # s. 227(4) s. 14 consent-to-death disapplication
+    (
+        "cond_hc_227_4_consents_to_maid",
+        "evalRuleHomicideCond rule_CC_227_4 { facts := [.consentsToMaidProvidedUnderS241_2] } = true",
+    ),
+    (
+        "cond_hc_227_4_no_maid_consent_false",
+        "evalRuleHomicideCond rule_CC_227_4 {} = false",
+    ),
+    # s. 228 killing by influence on the mind + s. 222(5)(d) carve-out interaction
+    (
+        "cond_hc_228_mind_influence_adult_exempt",
+        "evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone] } = true",
+    ),
+    (
+        "cond_hc_228_disorder_from_mind_adult_exempt",
+        "evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byDisorderOrDiseaseFromMindAlone] } = true",
+    ),
+    (
+        "cond_hc_228_frightening_healthy_adult_still_exempt",
+        "evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening] } = true",
+    ),
+    (
+        "cond_hc_228_frightening_child_or_sick_carved_out",
+        "evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening, .victimIsChildOrSickPerson] } = false",
+    ),
+    (
+        "cond_hc_228_vs_222_5d_mutual_exclusion_on_child_fright",
+        "(evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening, .victimIsChildOrSickPerson] } && !evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening, .victimIsChildOrSickPerson] }) = true",
+    ),
+]
+
 
 def strip_tags(s):
     s = re.sub(r"<[^>]+>", " ", s)
@@ -661,6 +958,36 @@ def section_texts(path):
 
 def lean_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def render_homicide_cond(c):
+    (k, v), = c.items()
+    if k == "hasFact":
+        return f"HomicideCond.hasFact .{v}"
+    if k == "not":
+        return f"HomicideCond.not ({render_homicide_cond(v)})"
+    a, b = v
+    return f"HomicideCond.{k} ({render_homicide_cond(a)}) ({render_homicide_cond(b)})"
+
+
+def check_homicide_cond(c, rid, failures):
+    if not isinstance(c, dict) or len(c) != 1:
+        failures.append(f"{rid}: malformed homicideCond node {c!r}")
+        return
+    (k, v), = c.items()
+    if k == "hasFact":
+        if v not in HOMICIDE_FACTS:
+            failures.append(f"{rid}: unknown HomicideFact {v!r}")
+    elif k == "not":
+        check_homicide_cond(v, rid, failures)
+    elif k in ("and", "or"):
+        if not isinstance(v, list) or len(v) != 2:
+            failures.append(f"{rid}: malformed {k} {v!r}")
+            return
+        check_homicide_cond(v[0], rid, failures)
+        check_homicide_cond(v[1], rid, failures)
+    else:
+        failures.append(f"{rid}: unknown homicideCond node {k!r}")
 
 
 def render(rules, labels, definition_ids, path):
@@ -723,7 +1050,13 @@ def render(rules, labels, definition_ids, path):
         lines.append("    formula := none,")
         lines.append("    amounts := [],")
         links = ", ".join(lean_str(x) for x in r["defLinks"])
-        lines.append(f"    defLinks := [{links}] }}")
+        if r.get("homicideCond") is not None:
+            lines.append(f"    defLinks := [{links}],")
+            lines.append(
+                f"    homicideCond := some ({render_homicide_cond(r['homicideCond'])}) }}"
+            )
+        else:
+            lines.append(f"    defLinks := [{links}] }}")
         lines.append("")
     lines.append(f"def rules : List Rule := [{', '.join(names)}]")
     lines.append("")
@@ -754,6 +1087,13 @@ def render(rules, labels, definition_ids, path):
         )
     lines.append("")
     for name, stmt in GOLDEN:
+        lines.append(f"theorem {name} : {stmt} := by decide")
+    lines.append("")
+    lines.append(
+        "theorem all_conditional_rules_lifted : "
+        "rules.all (fun r => r.conditions.isEmpty || r.homicideCond.isSome) = true := by decide"
+    )
+    for name, stmt in COND_CASES:
         lines.append(f"theorem {name} : {stmt} := by decide")
     lines.append("")
     lines.append("end CaLaw.Rules.HomicideCausation")
@@ -815,6 +1155,12 @@ def main():
                     f"{r['id']}: defLink {link} is not an encoded "
                     f"definition rule"
                 )
+        if r.get("homicideCond") is not None:
+            check_homicide_cond(r["homicideCond"], r["id"], failures)
+        elif r["conditions"]:
+            failures.append(
+                f"{r['id']}: conditional rule missing homicideCond"
+            )
     os.makedirs(os.path.dirname(SLICE), exist_ok=True)
     render(rules, labels, definition_ids, SLICE)
     with open(JSON_OUT, "w", encoding="utf-8") as f:
@@ -824,11 +1170,13 @@ def main():
         1 for r in rules for o in r["overrides"] if o["targetEncoded"]
     )
     unencoded_edges = total_edges - encoded_edges
+    lifted = sum(1 for r in rules if r.get("homicideCond") is not None)
     print(
         f"{CHAPTER} cc-homicide-causation: {len(rules)} rules, "
         f"{total_edges} override edges ({encoded_edges} encoded, "
         f"{unencoded_edges} unencoded), "
         f"{sum(len(r['defLinks']) for r in rules)} definition links, "
+        f"{lifted} lifted conditions ({len(COND_CASES)} cond cases + coverage theorem), "
         f"rendered HomicideCausation.lean"
     )
     if failures:
@@ -837,7 +1185,7 @@ def main():
             print(" -", x)
         sys.exit(1)
     print(
-        "all quote, override-words, section, and defLink checks pass"
+        "all quote, override-words, section, defLink, and homicideCond checks pass"
     )
 
 

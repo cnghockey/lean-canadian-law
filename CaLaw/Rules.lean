@@ -5700,6 +5700,63 @@ def evalEtaItcCond (env : EtaItcEnv) : EtaItcCond → Bool
   | .costLe limit => decide (env.cost ≤ limit)
   | .completedYearsGe n => decide (env.completedYears ≥ n)
 
+/-- Atomic statutory facts for `cc-homicide-causation` (Criminal Code,
+    `C-46`, Part VIII ss. 222–228). Zero string atoms: every constructor
+    models a statutory element in ss. 222–228. -/
+inductive HomicideFact where
+  | causesDeathOfHumanBeing
+  | homicideIsCulpable
+  | byUnlawfulAct
+  | byCriminalNegligence
+  | byThreatsFearOrDeceptionCausingSelfAct
+  | byWilfullyFrightening
+  | victimIsChildOrSickPerson
+  | solelyByProcuringExecutionViaFalseEvidence
+  | childCompletelyProceededLivingFromMother
+  | causesPreOrDuringBirthInjuryToChild
+  | childDiesAfterBecomingHumanBeingFromInjury
+  | actOrOmissionResultsInDeathOfHumanBeing
+  | causesDangerousBodilyInjury
+  | causesBodilyInjury
+  | deathResultsFromBodilyInjury
+  | isMedicalPractitioner
+  | isNursePractitioner
+  | providesMaidInAccordanceWithS241_2
+  | aidsPractitionerProvidingMaidUnderS241_2
+  | invokesS227_1Or2Exemption
+  | allExemptionFactsTrue
+  | hasReasonableMistakenBeliefOfExemptionFact
+  | consentsToMaidProvidedUnderS241_2
+  | byInfluenceOnMindAlone
+  | byDisorderOrDiseaseFromMindAlone
+  deriving DecidableEq, Repr
+
+/-- Typed case record for evaluating Criminal Code (`C-46`) Part VIII
+    homicide and causation conditions (`cc-homicide-causation`, ss. 222–228). -/
+structure HomicideCase where
+  facts : List HomicideFact := []
+  deriving DecidableEq, Repr
+
+/-- Whether an atomic homicide/causation fact holds for a case. -/
+def homicideFactHolds (c : HomicideCase) (f : HomicideFact) : Bool :=
+  c.facts.contains f
+
+/-- Typed condition language for Criminal Code (`C-46`) Part VIII homicide
+    and causation (`cc-homicide-causation`, ss. 222–228). Zero string atoms. -/
+inductive HomicideCond where
+  | hasFact : HomicideFact → HomicideCond
+  | and : HomicideCond → HomicideCond → HomicideCond
+  | or : HomicideCond → HomicideCond → HomicideCond
+  | not : HomicideCond → HomicideCond
+  deriving DecidableEq, Repr
+
+/-- Evaluate a typed homicide/causation condition against a `HomicideCase`. -/
+def evalHomicideCond (c : HomicideCase) : HomicideCond → Bool
+  | .hasFact f => homicideFactHolds c f
+  | .and a b => evalHomicideCond c a && evalHomicideCond c b
+  | .or a b => evalHomicideCond c a || evalHomicideCond c b
+  | .not a => !evalHomicideCond c a
+
 /-- One hand-encoded rule. `provision` is the designation of
     the provision encoded (for example `"25(3)"`); `sectionLabel` is
     its section label in the structural layer (for example
@@ -5738,7 +5795,10 @@ def evalEtaItcCond (env : EtaItcEnv) : EtaItcCond → Bool
     typed `CsfaRepayCond` for CSFA repayment rules; the
     prose stays in `conditions` either way. `sredCond`
     carries the typed `SredCond` for ITA SR&ED rules; the
-    prose stays in `conditions` either way. -/
+    prose stays in `conditions` either way. `homicideCond`
+    carries the typed `HomicideCond` for Criminal Code
+    homicide and causation rules (`cc-homicide-causation`,
+    ss. 222–228); the prose stays in `conditions` either way. -/
 
 structure Rule where
   id : String
@@ -5780,6 +5840,7 @@ structure Rule where
   itaPtCond : Option ItaPtCond := none
   itaIbCond : Option ItaIbCond := none
   itaDivCond : Option ItaDivCond := none
+  homicideCond : Option HomicideCond := none
   deriving DecidableEq, Repr
 
 /-- Evaluate a rule's typed `ogrCond` against an `OgrCase`; returns `false`
@@ -5843,6 +5904,13 @@ def evalRuleItaIbCond (r : Rule) (c : ItaIbCase) : Bool :=
 def evalRuleItaDivCond (r : Rule) (c : ItaDivCase) : Bool :=
   match r.itaDivCond with
   | some k => evalItaDivCond c k
+  | none => false
+
+/-- Evaluate a rule's typed `homicideCond` against a `HomicideCase`; returns
+    `false` when the rule has no lifted `homicideCond`. -/
+def evalRuleHomicideCond (r : Rule) (c : HomicideCase) : Bool :=
+  match r.homicideCond with
+  | some k => evalHomicideCond c k
   | none => false
 
 /-- All rule ids in the list are distinct. -/
