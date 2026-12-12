@@ -2330,18 +2330,38 @@
     },
     {
       "act": "Canada Student Financial Assistance Act (S-22.7)",
+      "claimIssue": 882,
+      "claimedOn": "2026-12-12",
+      "holder": "richardsondx",
+      "id": "csfa-loans-agreements",
+      "landedOn": null,
+      "notes": "46 rules (22 definition, 11 power, 8 permission, 3 duty, 2 applicationGate) in CaLaw/Rules/CsfaLoansAgreements.lean (data in tools/rules_csfa-loans-agreements.py, rendered results in results/csfa-loans-agreements-rules.json): ss. 2 to 6.5 (the s. 2 definitions, designation of appropriate authorities and designated educational institutions in s. 3, agreements with appropriate authorities in s. 4, agreements with lenders in s. 5, payments under a s. 5 agreement in s. 6, agreements with qualifying students in s. 6.1, with service providers in s. 6.2, and with financial institutions in s. 6.3, the mandatory denial in s. 6.31, and the suspension and alignment powers in ss. 6.4 and 6.5), split from csfa-loans per Steward's decision on claim issue #882 (docs/block-sizing.md); remainder registered as csfa-loans-certificates-limits, which stays under claim issue #882. 5 override edges (1 resolved inside the block, 4 marked unencoded), 81 definition links, 5 combination edge theorems, and 5 golden theorems in the slice, all by decide. No numeric amounts or typed formulas (comparators, boundary, properties: not-applicable); the amounts a s. 5 agreement may provide for are payment categories carried in prose, and the two-business-day deposit deadline in s. 6.2(2) is carried in prose conditions. Design Plan v2: 70 prose conditions across 30 conditional rules kept as marked debt (16 unconditional rules carry none). Definition closure: 20 terms encoded in-block (6 defined in s. 2(1), 12 whose meanings s. 2(2) assigns to the regulations and that ss. 2 to 6.5 rely on, service provider in s. 6.2(1), business day in s. 6.2(3)); named gaps: the regulatory text behind the 12 s. 2(2) assignments, financial institution (Bank Act; the regulations for s. 6.3), specified educational institution and guaranteed student loan (Canada Student Loans Act), permanent resident and protected person (Immigration and Refugee Protection Act), Indian (Indian Act), and the 16 s. 2(2) terms ss. 2 to 6.5 do not use. Independent blind bilingual second reading (Muse Spark, same family as drafter Muse Spark; no cross-family judge yet) against S-22.7.xml EN/FR: 45 rules / 450 fields -> 24 rules all ok (427 ok, 21 findings across statement, conditions and overrides, 2 contestable); bilingual 40 agree, 5 diverge-shared-meaning (designated educational institution in s. 2(1), ss. 3(1), 4(1), 5(c) and 6.2(1)), 0 diverge-escalate, no comparator flips. Fixes applied: the s. 6.1 subjectTo edge moved from CSFA-6.1-2 to CSFA-6.1-1, where the gating words sit; the para. 5(a)(viii) condition rewritten with the clause (A) to (D) qualifiers it had dropped; s. 3(1) split so the authorities' designation power carries its own rule (CSFA-3-1A, 46 rules in total); the 16 unencoded s. 2(2) terms, the English-only 'prescribed' definition, the s. 2(4) strain, and the 5 bilingual divergences named in the statements. Not sustained: the reading's point that applicationGate is not a kind; the kind is in the core RuleKind in CaLaw/Rules.lean and in merged PR #881, and the 'kinds that do not exist yet' passage in docs/rule-shape.md is stale. Statement hash: stmt-0845483a, from claim issue 882.",
+      "scope": "ss. 2-6.5: the definitions the agreements use, the designation of appropriate authorities and designated educational institutions (s. 3), and the agreements and the financial assistance they fund (ss. 4-6.5). Split from csfa-loans per Steward's decision on claim issue #882 (docs/block-sizing.md)",
+      "status": "done",
+      "title": "Student loans: the agreements and the assistance they fund",
+      "updated": "2026-12-12",
+      "verifications": [],
+      "dependsOn": [],
+      "comparators": "not-applicable",
+      "boundary": "not-applicable",
+      "properties": "not-applicable"
+    },
+    {
+      "act": "Canada Student Financial Assistance Act (S-22.7)",
       "claimIssue": null,
       "claimedOn": null,
       "holder": null,
-      "id": "csfa-loans",
+      "id": "csfa-loans-certificates-limits",
       "landedOn": null,
-      "notes": "Roadmap: Student Financial Assistance 1. The Act has no Parts; its blocks follow its subject headings as mirrored in the corpus. New Act added Dec 9, 2026, open for claims.",
-      "scope": "ss. 2-6.5 (the agreements and the financial assistance they fund), s. 12 (certificates of eligibility) and ss. 13-14 (the maximum amount of outstanding student loans, and alternative payments). The dollar limits themselves sit in the Regulations; the block names them where the Act points to them",
+      "notes": "Sub-block of the remainder of former block csfa-loans, split at landing of csfa-loans-agreements per Steward's decision on claim issue #882 (docs/block-sizing.md). Claim issue #882 stays open for this sub-block.",
+      "scope": "s. 12 (certificates of eligibility) and ss. 13-14 (the maximum amount of outstanding student loans, and alternative payments). The dollar limits themselves sit in the Regulations; the block names them where the Act points to them. Split from csfa-loans per Steward's decision on claim issue #882",
       "status": "unclaimed",
-      "title": "Student loans: eligibility, certificates and limits",
-      "updated": "2026-12-09",
+      "title": "Student loans: certificates of eligibility and limits",
+      "updated": "2026-12-12",
       "verifications": [],
-      "dependsOn": []
+      "dependsOn": [
+        "csfa-loans-agreements"
+      ]
     },
     {
       "act": "Canada Student Financial Assistance Act (S-22.7)",
