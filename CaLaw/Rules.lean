@@ -1030,10 +1030,25 @@ def evalBenefitCond (c : BenefitClaimant) : BenefitCond → Bool
     the laws of Canada or of any prescribed jurisdiction.
     `monthsSinceDateOfBankruptcy` is whole months elapsed
     after the date of bankruptcy: 0 is that date, and n
-    is the expiry of n months. `monthsWhenOppositionFiled`
+    is the expiry of n months.     `monthsWhenOppositionFiled`
     and `monthsWhenSection68PaymentsRequired` are the
     month counts of those two acts. Month 0 on either is
-    the date of bankruptcy. -/
+    the date of bankruptcy.
+    The fields after `conditionalOrderProvidesFurtherDividendOrSum`
+    are the consumer-proposal slice (ss. 66.31 to 66.4).
+    They default, so a matter literal written for s. 68 or
+    for the discharge slice still elaborates.
+    `paymentsInDefault` counts payments whose amount is in
+    default. `monthsSinceAnyPaymentDefault` is whole months
+    after the day of a default on any payment: 0 is that
+    day. `daysSinceDeemedAnnulment` is whole days after the
+    day of the deemed annulment: 0 is that day.
+    `prescribedDaysAfterDeemedAnnulment` is the prescribed
+    number of days for the notice in s. 66.31(6), or 0 when
+    no number is prescribed and the statutory number in the
+    condition is used. `prescribedDaysForAutomaticRevival`
+    is the separate prescribed number for the revival period
+    in that subsection, or 0 when the statutory number is used. -/
 structure InsolvencyMatter where
   daysAfterTrusteeInformedCreditor : Nat
   daysAfterThirtyDayPeriodEnds : Nat
@@ -1076,13 +1091,66 @@ structure InsolvencyMatter where
   orderGrantedOnConsentToJudgment : Bool := false
   termsConditionsOrJudgmentSatisfied : Bool := false
   conditionalOrderProvidesFurtherDividendOrSum : Bool := false
+  paymentsInDefault : Nat := 0
+  monthsSinceAnyPaymentDefault : Nat := 0
+  daysSinceDeemedAnnulment : Nat := 0
+  prescribedDaysAfterDeemedAnnulment : Nat := 0
+  prescribedDaysForAutomaticRevival : Nat := 0
+  consumerDebtorIsBankrupt : Bool := false
+  consumerProposalMadeByBankrupt : Bool := false
+  consumerProposalMade : Bool := false
+  consumerProposalFiled : Bool := false
+  consumerProposalApproved : Bool := false
+  consumerProposalDeemedApproved : Bool := false
+  consumerProposalWithdrawn : Bool := false
+  consumerProposalRefusedByCreditors : Bool := false
+  consumerProposalRefusedByCourt : Bool := false
+  consumerProposalAnnulled : Bool := false
+  consumerProposalDeemedAnnulled : Bool := false
+  consumerProposalRevived : Bool := false
+  consumerProposalFullyPerformed : Bool := false
+  consumerProposalProvidesOtherwise : Bool := false
+  amendmentPreviouslyFiled : Bool := false
+  amendmentWithdrawn : Bool := false
+  amendmentRefusedByCreditors : Bool := false
+  amendmentRefusedByCourt : Bool := false
+  administratorFilesAmendment : Bool := false
+  paymentsMonthlyOrMoreFrequent : Bool := false
+  courtPreviouslyOrderedOtherwise : Bool := false
+  courtOrderedOtherwise : Bool := false
+  administratorSentRevivalNotice : Bool := false
+  noticeOfObjectionFiledInPeriod : Bool := false
+  allProvedAcceptedClaimsPaidOrExtinguishedUnder178_2 : Bool := false
+  byReasonOnlyOfInsolvencyOrFiling : Bool := false
+  byReasonOnlyOfInsolvencyFilingOrPreFilingServicesOrMaterial : Bool := false
+  agreementIsLease : Bool := false
+  applicantIsPartyToAnAgreement : Bool := false
+  applicantIsPublicUtility : Bool := false
+  applicantSatisfiesCourtOperationWouldLikelyCauseSignificantFinancialHardship : Bool := false
+  contractIsEligibleFinancialContract : Bool := false
+  eligibleFinancialContractEnteredIntoBeforeFiling : Bool := false
+  eligibleFinancialContractTerminatedOnOrAfterFiling : Bool := false
+  actionInAccordanceWithContract : Bool := false
+  netTerminationValuesOwedByConsumerDebtor : Bool := false
+  wageAssignmentMadeBeforeFiling : Bool := false
+  wagesEarnedAfterFiling : Bool := false
+  assignmentExceedsAmountDueUnderProposal : Bool := false
+  consumerDebtorAgreesToAssignment : Bool := false
+  assignmentMadeUnder66_35_2 : Bool := false
+  assignmentNoticeServedOnPersonOwing : Bool := false
+  disciplineSoleGroundIsConsumerProposalFiling : Bool := false
+  refusedOrNeglectedCounsellingUnder66_13_2_b : Bool := false
+  thereAreInspectors : Bool := false
+  inspectorsHaveApprovedConsumerProposal : Bool := false
   deriving DecidableEq, Repr
 
 /-- A named yes-or-no fact about an insolvency matter.
     The first constructors are the surplus-income slice.
     The constructors from `individualBankrupt` on are the
-    discharge slice. A leaf is one of these constructors,
-    never a string. -/
+    discharge slice. The constructors from
+    `consumerDebtorIsBankrupt` on are the consumer-proposal
+    slice. A leaf is one of these constructors, never a
+    string. -/
 inductive InsolvencyFact where
   | bankruptcyOrderGranted
   | assignmentFiled
@@ -1119,6 +1187,52 @@ inductive InsolvencyFact where
   | orderGrantedOnConsentToJudgment
   | termsConditionsOrJudgmentSatisfied
   | conditionalOrderProvidesFurtherDividendOrSum
+  | consumerDebtorIsBankrupt
+  | consumerProposalMadeByBankrupt
+  | consumerProposalMade
+  | consumerProposalFiled
+  | consumerProposalApproved
+  | consumerProposalDeemedApproved
+  | consumerProposalWithdrawn
+  | consumerProposalRefusedByCreditors
+  | consumerProposalRefusedByCourt
+  | consumerProposalAnnulled
+  | consumerProposalDeemedAnnulled
+  | consumerProposalRevived
+  | consumerProposalFullyPerformed
+  | consumerProposalProvidesOtherwise
+  | amendmentPreviouslyFiled
+  | amendmentWithdrawn
+  | amendmentRefusedByCreditors
+  | amendmentRefusedByCourt
+  | administratorFilesAmendment
+  | paymentsMonthlyOrMoreFrequent
+  | courtPreviouslyOrderedOtherwise
+  | courtOrderedOtherwise
+  | administratorSentRevivalNotice
+  | noticeOfObjectionFiledInPeriod
+  | allProvedAcceptedClaimsPaidOrExtinguishedUnder178_2
+  | byReasonOnlyOfInsolvencyOrFiling
+  | byReasonOnlyOfInsolvencyFilingOrPreFilingServicesOrMaterial
+  | agreementIsLease
+  | applicantIsPartyToAnAgreement
+  | applicantIsPublicUtility
+  | applicantSatisfiesCourtOperationWouldLikelyCauseSignificantFinancialHardship
+  | contractIsEligibleFinancialContract
+  | eligibleFinancialContractEnteredIntoBeforeFiling
+  | eligibleFinancialContractTerminatedOnOrAfterFiling
+  | actionInAccordanceWithContract
+  | netTerminationValuesOwedByConsumerDebtor
+  | wageAssignmentMadeBeforeFiling
+  | wagesEarnedAfterFiling
+  | assignmentExceedsAmountDueUnderProposal
+  | consumerDebtorAgreesToAssignment
+  | assignmentMadeUnder66_35_2
+  | assignmentNoticeServedOnPersonOwing
+  | disciplineSoleGroundIsConsumerProposalFiling
+  | refusedOrNeglectedCounsellingUnder66_13_2_b
+  | thereAreInspectors
+  | inspectorsHaveApprovedConsumerProposal
   deriving DecidableEq, Repr
 
 /-- Whether a named insolvency fact holds of a matter. -/
@@ -1176,6 +1290,65 @@ def insolvencyFactHolds (m : InsolvencyMatter) : InsolvencyFact → Bool
       m.termsConditionsOrJudgmentSatisfied
   | .conditionalOrderProvidesFurtherDividendOrSum =>
       m.conditionalOrderProvidesFurtherDividendOrSum
+  | .consumerDebtorIsBankrupt => m.consumerDebtorIsBankrupt
+  | .consumerProposalMadeByBankrupt => m.consumerProposalMadeByBankrupt
+  | .consumerProposalMade => m.consumerProposalMade
+  | .consumerProposalFiled => m.consumerProposalFiled
+  | .consumerProposalApproved => m.consumerProposalApproved
+  | .consumerProposalDeemedApproved => m.consumerProposalDeemedApproved
+  | .consumerProposalWithdrawn => m.consumerProposalWithdrawn
+  | .consumerProposalRefusedByCreditors => m.consumerProposalRefusedByCreditors
+  | .consumerProposalRefusedByCourt => m.consumerProposalRefusedByCourt
+  | .consumerProposalAnnulled => m.consumerProposalAnnulled
+  | .consumerProposalDeemedAnnulled => m.consumerProposalDeemedAnnulled
+  | .consumerProposalRevived => m.consumerProposalRevived
+  | .consumerProposalFullyPerformed => m.consumerProposalFullyPerformed
+  | .consumerProposalProvidesOtherwise => m.consumerProposalProvidesOtherwise
+  | .amendmentPreviouslyFiled => m.amendmentPreviouslyFiled
+  | .amendmentWithdrawn => m.amendmentWithdrawn
+  | .amendmentRefusedByCreditors => m.amendmentRefusedByCreditors
+  | .amendmentRefusedByCourt => m.amendmentRefusedByCourt
+  | .administratorFilesAmendment => m.administratorFilesAmendment
+  | .paymentsMonthlyOrMoreFrequent => m.paymentsMonthlyOrMoreFrequent
+  | .courtPreviouslyOrderedOtherwise => m.courtPreviouslyOrderedOtherwise
+  | .courtOrderedOtherwise => m.courtOrderedOtherwise
+  | .administratorSentRevivalNotice => m.administratorSentRevivalNotice
+  | .noticeOfObjectionFiledInPeriod => m.noticeOfObjectionFiledInPeriod
+  | .allProvedAcceptedClaimsPaidOrExtinguishedUnder178_2 =>
+      m.allProvedAcceptedClaimsPaidOrExtinguishedUnder178_2
+  | .byReasonOnlyOfInsolvencyOrFiling =>
+      m.byReasonOnlyOfInsolvencyOrFiling
+  | .byReasonOnlyOfInsolvencyFilingOrPreFilingServicesOrMaterial =>
+      m.byReasonOnlyOfInsolvencyFilingOrPreFilingServicesOrMaterial
+  | .agreementIsLease => m.agreementIsLease
+  | .applicantIsPartyToAnAgreement => m.applicantIsPartyToAnAgreement
+  | .applicantIsPublicUtility => m.applicantIsPublicUtility
+  | .applicantSatisfiesCourtOperationWouldLikelyCauseSignificantFinancialHardship =>
+      m.applicantSatisfiesCourtOperationWouldLikelyCauseSignificantFinancialHardship
+  | .contractIsEligibleFinancialContract =>
+      m.contractIsEligibleFinancialContract
+  | .eligibleFinancialContractEnteredIntoBeforeFiling =>
+      m.eligibleFinancialContractEnteredIntoBeforeFiling
+  | .eligibleFinancialContractTerminatedOnOrAfterFiling =>
+      m.eligibleFinancialContractTerminatedOnOrAfterFiling
+  | .actionInAccordanceWithContract => m.actionInAccordanceWithContract
+  | .netTerminationValuesOwedByConsumerDebtor =>
+      m.netTerminationValuesOwedByConsumerDebtor
+  | .wageAssignmentMadeBeforeFiling => m.wageAssignmentMadeBeforeFiling
+  | .wagesEarnedAfterFiling => m.wagesEarnedAfterFiling
+  | .assignmentExceedsAmountDueUnderProposal =>
+      m.assignmentExceedsAmountDueUnderProposal
+  | .consumerDebtorAgreesToAssignment => m.consumerDebtorAgreesToAssignment
+  | .assignmentMadeUnder66_35_2 => m.assignmentMadeUnder66_35_2
+  | .assignmentNoticeServedOnPersonOwing =>
+      m.assignmentNoticeServedOnPersonOwing
+  | .disciplineSoleGroundIsConsumerProposalFiling =>
+      m.disciplineSoleGroundIsConsumerProposalFiling
+  | .refusedOrNeglectedCounsellingUnder66_13_2_b =>
+      m.refusedOrNeglectedCounsellingUnder66_13_2_b
+  | .thereAreInspectors => m.thereAreInspectors
+  | .inspectorsHaveApprovedConsumerProposal =>
+      m.inspectorsHaveApprovedConsumerProposal
 
 /-- A typed insolvency condition. `withinDaysAfterTrusteeInformed n`
     holds when the act is on a day that is after the day the
@@ -1199,7 +1372,24 @@ def insolvencyFactHolds (m : InsolvencyMatter) : InsolvencyFact → Bool
     `oppositionFiledBeforeMonth n` holds when an opposition
     is recorded and its month count is strictly before n
     (`months < n`), which is "before the expiry of n months".
-    There is no string atom. -/
+    The consumer-proposal leaves sit beside those, and they
+    do not change them. `paymentsInDefaultAtLeast n` holds
+    when the count of payments in default is at least n
+    (`payments ≥ n`): three is the s. 66.31(1)(a) line, and
+    two is not. `monthsSinceAnyPaymentDefaultAtLeast n`
+    holds when at least n months have passed after the day
+    of a default on any payment (`months ≥ n`).
+    `withinDaysAfterDeemedAnnulment n` holds when the act
+    is on a day after the day of the deemed annulment and
+    at most the operative number of days after it
+    (`0 < days ≤ bound`). The bound is n unless a prescribed
+    number is recorded, in which case the prescribed number
+    replaces n. The day of the deemed annulment itself does
+    not count. `daysSinceDeemedAnnulmentAtLeast n` holds
+    when at least the operative number of days have passed
+    after that day (`days ≥ bound`): the bound is n unless
+    `prescribedDaysForAutomaticRevival` is positive, in
+    which case that number replaces n. There is no string atom. -/
 inductive InsolvencyCond where
   | fact : InsolvencyFact → InsolvencyCond
   | withinDaysAfterTrusteeInformed : Nat → InsolvencyCond
@@ -1209,6 +1399,10 @@ inductive InsolvencyCond where
   | oppositionFiledWithinMonths : Nat → InsolvencyCond
   | oppositionFiledBeforeMonth : Nat → InsolvencyCond
   | section68PaymentsRequiredWithinMonths : Nat → InsolvencyCond
+  | paymentsInDefaultAtLeast : Nat → InsolvencyCond
+  | monthsSinceAnyPaymentDefaultAtLeast : Nat → InsolvencyCond
+  | withinDaysAfterDeemedAnnulment : Nat → InsolvencyCond
+  | daysSinceDeemedAnnulmentAtLeast : Nat → InsolvencyCond
   | and : InsolvencyCond → InsolvencyCond → InsolvencyCond
   | or : InsolvencyCond → InsolvencyCond → InsolvencyCond
   | not : InsolvencyCond → InsolvencyCond
@@ -1237,6 +1431,19 @@ def evalInsolvencyCond (m : InsolvencyMatter) : InsolvencyCond → Bool
       insolvencyFactHolds m .bankruptIndividualRequiredToPayEstate
         && (0 < m.monthsWhenSection68PaymentsRequired)
         && (m.monthsWhenSection68PaymentsRequired ≤ n)
+  | .paymentsInDefaultAtLeast n => n ≤ m.paymentsInDefault
+  | .monthsSinceAnyPaymentDefaultAtLeast n =>
+      n ≤ m.monthsSinceAnyPaymentDefault
+  | .withinDaysAfterDeemedAnnulment n =>
+      let bound :=
+        if m.prescribedDaysAfterDeemedAnnulment == 0 then n
+        else m.prescribedDaysAfterDeemedAnnulment
+      (0 < m.daysSinceDeemedAnnulment) && (m.daysSinceDeemedAnnulment ≤ bound)
+  | .daysSinceDeemedAnnulmentAtLeast n =>
+      let bound :=
+        if m.prescribedDaysForAutomaticRevival == 0 then n
+        else m.prescribedDaysForAutomaticRevival
+      bound ≤ m.daysSinceDeemedAnnulment
   | .and a b => evalInsolvencyCond m a && evalInsolvencyCond m b
   | .or a b => evalInsolvencyCond m a || evalInsolvencyCond m b
   | .not a => !evalInsolvencyCond m a
