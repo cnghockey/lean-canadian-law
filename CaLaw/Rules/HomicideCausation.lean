@@ -25,7 +25,8 @@ def rule_CC_222_1 : Rule :=
     quote := "A person commits homicide when, directly or indirectly, by any means, he causes the death of a human being.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-223-1"] }
+    defLinks := ["CC-223-1"],
+    homicideCond := some (HomicideCond.hasFact .causesDeathOfHumanBeing) }
 
 def rule_CC_222_2 : Rule :=
   { id := "CC-222-2",
@@ -53,7 +54,8 @@ def rule_CC_222_3 : Rule :=
     quote := "Homicide that is not culpable is not an offence.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-1", "CC-222-2", "CC-222-4", "CC-222-5"] }
+    defLinks := ["CC-222-1", "CC-222-2", "CC-222-4", "CC-222-5"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesDeathOfHumanBeing) (HomicideCond.not (HomicideCond.hasFact .homicideIsCulpable))) }
 
 def rule_CC_222_4 : Rule :=
   { id := "CC-222-4",
@@ -81,7 +83,8 @@ def rule_CC_222_5 : Rule :=
     quote := "A person commits culpable homicide when he causes the death of a human being, (a) by means of an unlawful act; (b) by criminal negligence; (c) by causing that human being, by threats or fear of violence or by deception, to do anything that causes his death; or (d) by wilfully frightening that human being, in the case of a child or sick person.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-1", "CC-223-1"] }
+    defLinks := ["CC-222-1", "CC-223-1"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesDeathOfHumanBeing) (HomicideCond.or (HomicideCond.hasFact .byUnlawfulAct) (HomicideCond.or (HomicideCond.hasFact .byCriminalNegligence) (HomicideCond.or (HomicideCond.hasFact .byThreatsFearOrDeceptionCausingSelfAct) (HomicideCond.and (HomicideCond.hasFact .byWilfullyFrightening) (HomicideCond.hasFact .victimIsChildOrSickPerson)))))) }
 
 def rule_CC_222_6 : Rule :=
   { id := "CC-222-6",
@@ -98,7 +101,8 @@ def rule_CC_222_6 : Rule :=
     quote := "Notwithstanding anything in this section, a person does not commit homicide within the meaning of this Act by reason only that he causes the death of a human being by procuring, by false evidence, the conviction and death of that human being by sentence of the law.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-1", "CC-223-1"] }
+    defLinks := ["CC-222-1", "CC-223-1"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesDeathOfHumanBeing) (HomicideCond.hasFact .solelyByProcuringExecutionViaFalseEvidence)) }
 
 def rule_CC_223_1 : Rule :=
   { id := "CC-223-1",
@@ -112,7 +116,8 @@ def rule_CC_223_1 : Rule :=
     quote := "A child becomes a human being within the meaning of this Act when it has completely proceeded, in a living state, from the body of its mother, whether or not (a) it has breathed; (b) it has an independent circulation; or (c) the navel string is severed.",
     formula := none,
     amounts := [],
-    defLinks := [] }
+    defLinks := [],
+    homicideCond := some (HomicideCond.hasFact .childCompletelyProceededLivingFromMother) }
 
 def rule_CC_223_2 : Rule :=
   { id := "CC-223-2",
@@ -126,7 +131,8 @@ def rule_CC_223_2 : Rule :=
     quote := "A person commits homicide when he causes injury to a child before or during its birth as a result of which the child dies after becoming a human being.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-1", "CC-223-1"] }
+    defLinks := ["CC-222-1", "CC-223-1"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesPreOrDuringBirthInjuryToChild) (HomicideCond.hasFact .childDiesAfterBecomingHumanBeingFromInjury)) }
 
 def rule_CC_224 : Rule :=
   { id := "CC-224",
@@ -142,7 +148,8 @@ def rule_CC_224 : Rule :=
     quote := "Where a person, by an act or omission, does any thing that results in the death of a human being, he causes the death of that human being notwithstanding that death from that cause might have been prevented by resorting to proper means.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-223-1"] }
+    defLinks := ["CC-223-1"],
+    homicideCond := some (HomicideCond.hasFact .actOrOmissionResultsInDeathOfHumanBeing) }
 
 def rule_CC_225 : Rule :=
   { id := "CC-225",
@@ -158,7 +165,8 @@ def rule_CC_225 : Rule :=
     quote := "Where a person causes to a human being a bodily injury that is of itself of a dangerous nature and from which death results, he causes the death of that human being notwithstanding that the immediate cause of death is proper or improper treatment that is applied in good faith.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-223-1"] }
+    defLinks := ["CC-223-1"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesDangerousBodilyInjury) (HomicideCond.hasFact .deathResultsFromBodilyInjury)) }
 
 def rule_CC_226 : Rule :=
   { id := "CC-226",
@@ -174,7 +182,8 @@ def rule_CC_226 : Rule :=
     quote := "Where a person causes to a human being a bodily injury that results in death, he causes the death of that human being notwithstanding that the effect of the bodily injury is only to accelerate his death from a disease or disorder arising from some other cause.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-223-1"] }
+    defLinks := ["CC-223-1"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesBodilyInjury) (HomicideCond.hasFact .deathResultsFromBodilyInjury)) }
 
 def rule_CC_227_1 : Rule :=
   { id := "CC-227-1",
@@ -188,7 +197,8 @@ def rule_CC_227_1 : Rule :=
     quote := "No medical practitioner or nurse practitioner commits culpable homicide if they provide a person with medical assistance in dying in accordance with section 241.2.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-4", "CC-222-5", "CC-227-5-MAID", "CC-227-5-MP", "CC-227-5-NP"] }
+    defLinks := ["CC-222-4", "CC-222-5", "CC-227-5-MAID", "CC-227-5-MP", "CC-227-5-NP"],
+    homicideCond := some (HomicideCond.and (HomicideCond.or (HomicideCond.hasFact .isMedicalPractitioner) (HomicideCond.hasFact .isNursePractitioner)) (HomicideCond.hasFact .providesMaidInAccordanceWithS241_2)) }
 
 def rule_CC_227_2 : Rule :=
   { id := "CC-227-2",
@@ -202,7 +212,8 @@ def rule_CC_227_2 : Rule :=
     quote := "No person is a party to culpable homicide if they do anything for the purpose of aiding a medical practitioner or nurse practitioner to provide a person with medical assistance in dying in accordance with section 241.2.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-4", "CC-222-5", "CC-227-5-MAID", "CC-227-5-MP", "CC-227-5-NP"] }
+    defLinks := ["CC-222-4", "CC-222-5", "CC-227-5-MAID", "CC-227-5-MP", "CC-227-5-NP"],
+    homicideCond := some (HomicideCond.hasFact .aidsPractitionerProvidingMaidUnderS241_2) }
 
 def rule_CC_227_3 : Rule :=
   { id := "CC-227-3",
@@ -219,7 +230,8 @@ def rule_CC_227_3 : Rule :=
     quote := "For greater certainty, the exemption set out in subsection (1) or (2) applies even if the person invoking it has a reasonable but mistaken belief about any fact that is an element of the exemption.",
     formula := none,
     amounts := [],
-    defLinks := [] }
+    defLinks := [],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .invokesS227_1Or2Exemption) (HomicideCond.or (HomicideCond.hasFact .allExemptionFactsTrue) (HomicideCond.hasFact .hasReasonableMistakenBeliefOfExemptionFact))) }
 
 def rule_CC_227_4 : Rule :=
   { id := "CC-227-4",
@@ -235,7 +247,8 @@ def rule_CC_227_4 : Rule :=
     quote := "Section 14 does not apply with respect to a person who consents to have death inflicted on them by means of medical assistance in dying provided in accordance with section 241.2.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-227-5-MAID"] }
+    defLinks := ["CC-227-5-MAID"],
+    homicideCond := some (HomicideCond.hasFact .consentsToMaidProvidedUnderS241_2) }
 
 def rule_CC_227_5_MAID : Rule :=
   { id := "CC-227-5-MAID",
@@ -294,7 +307,8 @@ def rule_CC_228 : Rule :=
     quote := "No person commits culpable homicide where he causes the death of a human being (a) by any influence on the mind alone, or (b) by any disorder or disease resulting from influence on the mind alone, but this section does not apply where a person causes the death of a child or sick person by wilfully frightening him.",
     formula := none,
     amounts := [],
-    defLinks := ["CC-222-4", "CC-222-5", "CC-223-1"] }
+    defLinks := ["CC-222-4", "CC-222-5", "CC-223-1"],
+    homicideCond := some (HomicideCond.and (HomicideCond.hasFact .causesDeathOfHumanBeing) (HomicideCond.and (HomicideCond.or (HomicideCond.hasFact .byInfluenceOnMindAlone) (HomicideCond.hasFact .byDisorderOrDiseaseFromMindAlone)) (HomicideCond.not (HomicideCond.and (HomicideCond.hasFact .byWilfullyFrightening) (HomicideCond.hasFact .victimIsChildOrSickPerson))))) }
 
 def rules : List Rule := [rule_CC_222_1, rule_CC_222_2, rule_CC_222_3, rule_CC_222_4, rule_CC_222_5, rule_CC_222_6, rule_CC_223_1, rule_CC_223_2, rule_CC_224, rule_CC_225, rule_CC_226, rule_CC_227_1, rule_CC_227_2, rule_CC_227_3, rule_CC_227_4, rule_CC_227_5_MAID, rule_CC_227_5_MP, rule_CC_227_5_NP, rule_CC_228]
 
@@ -316,5 +330,47 @@ theorem golden_222_6_false_evidence_execution : (rule_CC_222_6.kind == .definiti
 theorem golden_227_maid_exemptions_and_s14_gate : (rule_CC_227_1.kind == .exemption && rule_CC_227_2.kind == .exemption && rule_CC_227_3.kind == .definition && rule_CC_227_4.kind == .applicationGate && edgeExists rules "CC-227-3" "227(1)" .forGreaterCertainty && edgeExists rules "CC-227-3" "227(2)" .forGreaterCertainty && edgeExists rules "CC-227-4" "14" .exception) = true := by decide
 theorem golden_228_mind_influence_carveout : (rule_CC_228.kind == .exemption && edgeExists rules "CC-228" "228" .exception && edgeExists rules "CC-228" "222(5)" .exception && rule_CC_228.defLinks.contains "CC-222-5") = true := by decide
 theorem golden_223_to_226_causation_closure : (rule_CC_223_2.defLinks.contains "CC-222-1" && rule_CC_223_2.defLinks.contains "CC-223-1" && rule_CC_224.kind == .definition && rule_CC_225.kind == .definition && rule_CC_226.kind == .definition) = true := by decide
+
+theorem all_conditional_rules_lifted : rules.all (fun r => r.conditions.isEmpty || r.homicideCond.isSome) = true := by decide
+theorem cond_hc_222_1_causes_death : evalRuleHomicideCond rule_CC_222_1 { facts := [.causesDeathOfHumanBeing] } = true := by decide
+theorem cond_hc_222_1_no_death : evalRuleHomicideCond rule_CC_222_1 {} = false := by decide
+theorem cond_hc_222_3_non_culpable_homicide : evalRuleHomicideCond rule_CC_222_3 { facts := [.causesDeathOfHumanBeing] } = true := by decide
+theorem cond_hc_222_3_culpable_excluded : evalRuleHomicideCond rule_CC_222_3 { facts := [.causesDeathOfHumanBeing, .homicideIsCulpable] } = false := by decide
+theorem cond_hc_222_3_no_homicide : evalRuleHomicideCond rule_CC_222_3 {} = false := by decide
+theorem cond_hc_222_5_unlawful_act : evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byUnlawfulAct] } = true := by decide
+theorem cond_hc_222_5_criminal_negligence : evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byCriminalNegligence] } = true := by decide
+theorem cond_hc_222_5_threats_or_deception : evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byThreatsFearOrDeceptionCausingSelfAct] } = true := by decide
+theorem cond_hc_222_5_frightening_child_or_sick : evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byWilfullyFrightening, .victimIsChildOrSickPerson] } = true := by decide
+theorem cond_hc_222_5_frightening_healthy_adult_false : evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byWilfullyFrightening] } = false := by decide
+theorem cond_hc_222_5_unlawful_act_without_death_false : evalRuleHomicideCond rule_CC_222_5 { facts := [.byUnlawfulAct] } = false := by decide
+theorem cond_hc_222_6_false_evidence_execution : evalRuleHomicideCond rule_CC_222_6 { facts := [.causesDeathOfHumanBeing, .solelyByProcuringExecutionViaFalseEvidence] } = true := by decide
+theorem cond_hc_222_6_other_cause_false : evalRuleHomicideCond rule_CC_222_6 { facts := [.causesDeathOfHumanBeing] } = false := by decide
+theorem cond_hc_223_1_completely_proceeded_living : evalRuleHomicideCond rule_CC_223_1 { facts := [.childCompletelyProceededLivingFromMother] } = true := by decide
+theorem cond_hc_223_1_not_proceeded : evalRuleHomicideCond rule_CC_223_1 {} = false := by decide
+theorem cond_hc_223_2_birth_injury_and_post_birth_death : evalRuleHomicideCond rule_CC_223_2 { facts := [.causesPreOrDuringBirthInjuryToChild, .childDiesAfterBecomingHumanBeingFromInjury] } = true := by decide
+theorem cond_hc_223_2_injury_without_post_birth_death_false : evalRuleHomicideCond rule_CC_223_2 { facts := [.causesPreOrDuringBirthInjuryToChild] } = false := by decide
+theorem cond_hc_224_act_or_omission_results_in_death : evalRuleHomicideCond rule_CC_224 { facts := [.actOrOmissionResultsInDeathOfHumanBeing] } = true := by decide
+theorem cond_hc_224_no_resulting_death : evalRuleHomicideCond rule_CC_224 {} = false := by decide
+theorem cond_hc_225_dangerous_injury_and_death : evalRuleHomicideCond rule_CC_225 { facts := [.causesDangerousBodilyInjury, .deathResultsFromBodilyInjury] } = true := by decide
+theorem cond_hc_225_non_dangerous_injury_false : evalRuleHomicideCond rule_CC_225 { facts := [.causesBodilyInjury, .deathResultsFromBodilyInjury] } = false := by decide
+theorem cond_hc_226_bodily_injury_and_death : evalRuleHomicideCond rule_CC_226 { facts := [.causesBodilyInjury, .deathResultsFromBodilyInjury] } = true := by decide
+theorem cond_hc_226_injury_without_death_false : evalRuleHomicideCond rule_CC_226 { facts := [.causesBodilyInjury] } = false := by decide
+theorem cond_hc_227_1_medical_practitioner : evalRuleHomicideCond rule_CC_227_1 { facts := [.isMedicalPractitioner, .providesMaidInAccordanceWithS241_2] } = true := by decide
+theorem cond_hc_227_1_nurse_practitioner : evalRuleHomicideCond rule_CC_227_1 { facts := [.isNursePractitioner, .providesMaidInAccordanceWithS241_2] } = true := by decide
+theorem cond_hc_227_1_non_practitioner_false : evalRuleHomicideCond rule_CC_227_1 { facts := [.providesMaidInAccordanceWithS241_2] } = false := by decide
+theorem cond_hc_227_1_non_compliant_maid_false : evalRuleHomicideCond rule_CC_227_1 { facts := [.isMedicalPractitioner] } = false := by decide
+theorem cond_hc_227_2_aiding_compliant_maid : evalRuleHomicideCond rule_CC_227_2 { facts := [.aidsPractitionerProvidingMaidUnderS241_2] } = true := by decide
+theorem cond_hc_227_2_not_aiding_false : evalRuleHomicideCond rule_CC_227_2 {} = false := by decide
+theorem cond_hc_227_3_all_facts_true : evalRuleHomicideCond rule_CC_227_3 { facts := [.invokesS227_1Or2Exemption, .allExemptionFactsTrue] } = true := by decide
+theorem cond_hc_227_3_reasonable_mistaken_belief : evalRuleHomicideCond rule_CC_227_3 { facts := [.invokesS227_1Or2Exemption, .hasReasonableMistakenBeliefOfExemptionFact] } = true := by decide
+theorem cond_hc_227_3_unreasonable_mistake_false : evalRuleHomicideCond rule_CC_227_3 { facts := [.invokesS227_1Or2Exemption] } = false := by decide
+theorem cond_hc_227_3_not_invoked_false : evalRuleHomicideCond rule_CC_227_3 { facts := [.hasReasonableMistakenBeliefOfExemptionFact] } = false := by decide
+theorem cond_hc_227_4_consents_to_maid : evalRuleHomicideCond rule_CC_227_4 { facts := [.consentsToMaidProvidedUnderS241_2] } = true := by decide
+theorem cond_hc_227_4_no_maid_consent_false : evalRuleHomicideCond rule_CC_227_4 {} = false := by decide
+theorem cond_hc_228_mind_influence_adult_exempt : evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone] } = true := by decide
+theorem cond_hc_228_disorder_from_mind_adult_exempt : evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byDisorderOrDiseaseFromMindAlone] } = true := by decide
+theorem cond_hc_228_frightening_healthy_adult_still_exempt : evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening] } = true := by decide
+theorem cond_hc_228_frightening_child_or_sick_carved_out : evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening, .victimIsChildOrSickPerson] } = false := by decide
+theorem cond_hc_228_vs_222_5d_mutual_exclusion_on_child_fright : (evalRuleHomicideCond rule_CC_222_5 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening, .victimIsChildOrSickPerson] } && !evalRuleHomicideCond rule_CC_228 { facts := [.causesDeathOfHumanBeing, .byInfluenceOnMindAlone, .byWilfullyFrightening, .victimIsChildOrSickPerson] }) = true := by decide
 
 end CaLaw.Rules.HomicideCausation
