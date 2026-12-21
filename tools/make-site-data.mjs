@@ -26,10 +26,9 @@
 //   events, oldest first, each {judge, pr, date, kind, cleared}.
 //   kind is second-reading or cross-family, from the registry
 //   verification's layer; judge is the GitHub login named in the
-//   verification's who text, else null; pr is the merged
-//   verification pull request for the block merged on the entry's
-//   date (or the block's only verification pull request), else
-//   null; cleared is true only on the earliest cross-family entry
+//   verification's who text, else null; pr is the verification
+//   pull request that added the recorded files, or null if unknown.
+//   cleared is true only on the earliest cross-family entry
 //   of a block that no longer stands in the judgement queue.
 // A block whose status reads "in-review" also carries pr (the
 // open pull request that submitted its work) and prRules (the
@@ -156,10 +155,8 @@ const blockFromText = (title, body) => {
   const m = (body || "").match(/Block\s*(?:id)?\s*[:#]?\s*`?([a-z]{2,}(?:-[a-z0-9]+)+)`?/i);
   return m ? m[1] : null;
 };
-const kindOf = title => /^(?:(?:cross-family |add \w+ )?verification|verify|judge)\b/i.test(title) ? "verification" : /rules block/i.test(title) ? "rules" : "other";
-// Adjudications count as submitted checks. Keep them out of the
-// second-reading and cross-family history lookup below.
-const submissionKind = title => /^adjudication:/i.test(title) ? "verification" : kindOf(title);
+const kindOf = title => /^adjudication:/i.test(title) ||
+  /^(?:(?:cross-family |add \w+ )?verification|verify|judge)\b/i.test(title) ? "verification" : /rules block/i.test(title) ? "rules" : "other";
 // The claim a pull request names, read tolerantly: contributors
 // write the reference in the title as often as the body, and with a
 // colon or backticks as often as bare ("Claim issue: #756",
@@ -294,14 +291,14 @@ for (const pr of openPrs) {
     authorReplied: !!reply,
     number: pr.number, title: pr.title, author: pr.user.login, avatar: pr.user.avatar_url, url: pr.html_url,
     createdAt: torontoDay(pr.created_at), updatedAt: torontoDay(pr.updated_at), draft: !!pr.draft,
-    block: blockFromText(pr.title, pr.body), kind: submissionKind(pr.title), awaitingDetermination: /awaiting determination/i.test(pr.title), claimIssue: claimFromText(pr.title, pr.body),
+    block: blockFromText(pr.title, pr.body), kind: kindOf(pr.title), awaitingDetermination: /awaiting determination/i.test(pr.title), claimIssue: claimFromText(pr.title, pr.body),
     headRepo: pr.head?.repo?.full_name ?? null, headSha: pr.head?.sha ?? null,
     stewardReviewed: !!steward, stewardReviewedAt: steward ? torontoDay(steward.created_at) : null, stewardUrl: steward ? steward.html_url : null,
     checks: await checksState(pr.head.sha),
   });
 }
 const closedPrs = await get(`https://api.github.com/repos/${OWNER}/${REPO}/pulls?state=closed&per_page=30`);
-const mergedRecent = (closedPrs || []).filter(p => p.merged_at).slice(0, 10).map(p => ({ number: p.number, title: p.title, author: p.user.login, avatar: p.user.avatar_url, url: p.html_url, mergedAt: torontoDay(p.merged_at), block: blockFromText(p.title, p.body), kind: submissionKind(p.title) }));
+const mergedRecent = (closedPrs || []).filter(p => p.merged_at).slice(0, 10).map(p => ({ number: p.number, title: p.title, author: p.user.login, avatar: p.user.avatar_url, url: p.html_url, mergedAt: torontoDay(p.merged_at), block: blockFromText(p.title, p.body), kind: kindOf(p.title) }));
 const issues = await getAll(`https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=100`);
 const claims = (issues || []).filter(i => !i.pull_request && /^Claim:/i.test(i.title)).map(i => {
   const m = i.title.match(/Claim:\s*`?([a-z0-9-]+)`?/i);
@@ -393,6 +390,15 @@ for (const b of blocks) {
     claimant: issue?.author ?? pr.author, issue: issue?.number ?? null, pr: pr?.number ?? null
   };
 }
+// Pin pagination to the same main checkout as the registry. GitHub resolves
+// author identities across email aliases. Never credit the merge operator.
+const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+const commitHistory = await getAll(`https://api.github.com/repos/${OWNER}/${REPO}/commits?sha=${revision}&per_page=100`);
+if (!commitHistory.length) throw new Error("Missing commit history for " + revision);
+// Branch tips in this history already have the subject, committer date
+// and GitHub author used below. Resolve other tips individually.
+const commitsBySha = new Map(commitHistory.map(c => [c.sha, c]));
+
 // A pushed branch is a hint only. Never reserve a block, renew a lease
 // or award credit from a branch name. Require the holder's signed-in
 // GitHub identity and an explicit claim in the tip commit subject.
@@ -404,7 +410,7 @@ if (pending.size) {
   const branches = await getAll(`${repo}/branches?per_page=100`);
   for (const { name, commit } of branches) {
     if (!/^(rules|lift)\/[a-z0-9-]+$/.test(name) || open.some(p => p.headSha === commit.sha)) continue;
-    const tip = await get(`${repo}/commits/${commit.sha}`);
+    const tip = commitsBySha.get(commit.sha) ?? await get(`${repo}/commits/${commit.sha}`);
     const subject = tip?.commit?.message?.split("\n")[0];
     if (!subject) continue;
     const c = pending.get(claimFromText(subject, ""));
@@ -800,35 +806,62 @@ for (const b of blocks) claimHistory[b.id].sort((a, b) => (a.opened < b.opened ?
 // cross-family-judge (the registry's other layers are
 // adjudications and pipeline passes, not judgings). judge is the
 // GitHub login the who text names, as "@login" or as the
-// contributed run's runner, else null. pr is the merged
-// verification pull request for the block merged on the entry's
-// date, else the block's only verification pull request, else
-// null. cleared follows the judgement queue's own rule (a block
+// contributed run's runner, else null. Two readings of one block
+// can land on the same day. Trace each artifact to the merge that
+// introduced it on main. cleared follows the queue's rule (a block
 // stands on the queue while no cross-family verification is
 // recorded): the earliest cross-family entry of a block that no
 // longer stands on the queue is the one that cleared it, and no
 // other entry clears.
 const judgementIds = new Set(judgementQueue.map(it => it.id));
+// Trace file additions on main. Ignore the root so a shallow checkout
+// cannot attribute every pre-existing file to its oldest visible commit.
+// A rules PR can carry its own second reading. Only link dedicated
+// verification PRs here. The workflow checks out the full history.
+const verificationBySha = new Map(mergedPrsForLifts
+  .filter(p => p.merge_commit_sha && /^verif(?:y|ication)\b/i.test(p.title))
+  .map(p => [p.merge_commit_sha, p.number]));
+const artifactPr = new Map();
+try {
+  const log = execFileSync("git", ["-C", root, "-c", "log.showRoot=false", "log", "--first-parent", "--no-renames",
+    "--diff-filter=A", "--format=%H", "--name-only", "--", "verifications/"],
+    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  let pr = null;
+  for (const line of log.split("\n")) {
+    if (/^[0-9a-f]{40}$/.test(line)) pr = verificationBySha.get(line) ?? null;
+    // A deleted and re-added path has more than one origin.
+    if (line.startsWith("verifications/")) artifactPr.set(line, artifactPr.has(line) ? null : pr);
+  }
+} catch { /* Without git history the links remain null. */ }
+const verificationPr = artifact => {
+  if (typeof artifact !== "string") return null;
+  const files = artifact.match(/verifications\/[\w./-]+\.(?:json|md)\b/g) || [];
+  const origins = new Set(files.map(file => artifactPr.get(file)));
+  return origins.size === 1 ? artifactPr.get(files[0]) ?? null : null;
+};
 const judgingHistory = {};
 for (const b of blocks) {
   const judged = (b.verifications || []).filter(v => v.layer === "second-reading" || v.layer === "cross-family-judge");
-  const firstCross = judged.filter(v => v.layer === "cross-family-judge" && v.date).map(v => v.date).sort()[0] || null;
   const entries = judged.map(v => {
     const kind = v.layer === "cross-family-judge" ? "cross-family" : "second-reading";
     const who = v.who || "";
     const at = who.match(/@([A-Za-z0-9-]+)/);
     const runner = who.match(/contributed run,?\s*(?:by\s+)?@?([A-Za-z0-9-]+)/i);
-    const cands = mergedPrsForLifts.filter(p => blockFromText(p.title, p.body) === b.id && kindOf(p.title) === "verification");
-    const exact = v.date ? cands.filter(p => torontoDay(p.merged_at) === v.date).sort((a, b) => a.number - b.number) : [];
     return {
       judge: at ? at[1] : runner ? runner[1] : null,
-      pr: exact.length ? exact[0].number : cands.length === 1 ? cands[0].number : null,
+      pr: verificationPr(v.artifact),
       date: v.date ?? null,
       kind,
-      cleared: kind === "cross-family" && v.date === firstCross && !judgementIds.has(b.id),
+      cleared: false,
     };
   });
   entries.sort((a, b) => ((a.date || "") < (b.date || "") ? -1 : (a.date || "") > (b.date || "") ? 1 : 0));
+  // The stable date sort preserves registry order for same-day readings.
+  // A block leaves the queue once, even if several runs share that date.
+  if (!judgementIds.has(b.id)) {
+    const first = entries.find(e => e.kind === "cross-family" && e.date);
+    if (first) first.cleared = true;
+  }
   judgingHistory[b.id] = entries;
 }
 
@@ -976,7 +1009,7 @@ const person = (login, avatar) => {
 };
 for (const p of allMerged) {
   if (/\[bot\]$/.test(p.user.login)) continue;
-  const kind = submissionKind(p.title);
+  const kind = kindOf(p.title);
   const checked = kind === "verification" ? reports.get(p.merge_commit_sha) ?? [] : [];
   const block = checked[0] ?? blockFromText(p.title, p.body);
   const w = person(p.user.login, p.user.avatar_url);
@@ -1003,14 +1036,8 @@ for (const b of blocks) {
   if (!w.landed.blocksWritten.includes(b.id)) { w.landed.blocksWritten.push(b.id); w.landed.rulesWritten += b.rules || 0; if (!w.landed.mergedPrs.some(p => p.kind === "rules" && p.block === b.id)) w.landed.registryBlocks = [...(w.landed.registryBlocks || []), { id: b.id, title: b.title, rules: b.rules ?? null }]; }
 }
 
-// Pin pagination to the same main checkout as the registry. GitHub resolves
-// author identities across email aliases. Never credit the merge operator.
-const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-const commitHistory = await getAll(`https://api.github.com/repos/${OWNER}/${REPO}/commits?sha=${revision}&per_page=100`);
-if (!commitHistory.length) throw new Error("Missing commit history for " + revision);
-const logins = new Map(commitHistory.map(c => [c.sha, c.author?.login]));
 for (const day of activity.days) {
-  for (const update of day.updates) update.github = logins.get(update.sha);
+  for (const update of day.updates) update.github = commitsBySha.get(update.sha)?.author?.login;
 }
 for (const { author, parents } of commitHistory) {
   if (parents.length > 1 || !author?.login || author.type === "Bot" || author.login.endsWith("[bot]")) continue;
